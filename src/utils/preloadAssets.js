@@ -1,62 +1,132 @@
-const CRITICAL_TIMEOUT_MS = 1400;
-const MIN_CURTAIN_MS = 380;
+const FETCH_TIMEOUT_MS = 60000;
+const MIN_CURTAIN_MS = 1200;
+const CONCURRENCY = 6;
 
-const CRITICAL_IMAGES = ['/images/optimized/full/hero-poster.webp'];
+/**
+ * Every media file used by the site: [url, approximate bytes].
+ * Hero poster is first so it is warmed before the rest.
+ * Sizes are used only to weight the progress percentage.
+ */
+export const MEDIA_MANIFEST = [
+  ['/images/optimized/full/aturanmerokok.webp', 19370],
+  ['/images/optimized/full/courtline.webp', 108302],
+  ['/images/optimized/full/fasilitassholat.webp', 137888],
+  ['/images/optimized/full/fasilitastoilet.webp', 78766],
+  ['/images/optimized/full/halaman-belakang.webp', 214104],
+  ['/images/optimized/full/hero-poster.webp', 270930],
+  ['/images/optimized/full/indoor-padel-court-facility.webp', 251460],
+  ['/images/optimized/full/lapangan-other-side.webp', 287216],
+  ['/images/optimized/full/lapanganpadelbandeja.webp', 307952],
+  ['/images/optimized/full/lapanganpadelvibora.webp', 318522],
+  ['/images/optimized/full/saranamenjualmakanan.webp', 150598],
+  ['/images/optimized/full/showcase-poster.webp', 83432],
+  ['/images/optimized/full/showerroom.webp', 138164],
+  ['/images/optimized/full/tempatnonton-otherside.webp', 175858],
+  ['/images/optimized/full/tempatnonton.webp', 286330],
+  ['/images/optimized/full/tempatsantaiditoilet.webp', 86478],
+  ['/images/optimized/full/tempatuntuk.webp', 155914],
+  ['/images/optimized/thumbs/aturanmerokok.webp', 15342],
+  ['/images/optimized/thumbs/courtline.webp', 35840],
+  ['/images/optimized/thumbs/fasilitassholat.webp', 37786],
+  ['/images/optimized/thumbs/fasilitastoilet.webp', 23464],
+  ['/images/optimized/thumbs/halaman-belakang.webp', 88870],
+  ['/images/optimized/thumbs/hero-poster.webp', 81318],
+  ['/images/optimized/thumbs/indoor-padel-court-facility.webp', 75698],
+  ['/images/optimized/thumbs/lapangan-other-side.webp', 81918],
+  ['/images/optimized/thumbs/lapanganpadelbandeja.webp', 87654],
+  ['/images/optimized/thumbs/lapanganpadelvibora.webp', 79206],
+  ['/images/optimized/thumbs/saranamenjualmakanan.webp', 50358],
+  ['/images/optimized/thumbs/showcase-poster.webp', 25806],
+  ['/images/optimized/thumbs/showerroom.webp', 43916],
+  ['/images/optimized/thumbs/tempatnonton-otherside.webp', 59496],
+  ['/images/optimized/thumbs/tempatnonton.webp', 77674],
+  ['/images/optimized/thumbs/tempatsantaiditoilet.webp', 26776],
+  ['/images/optimized/thumbs/tempatuntuk.webp', 44682],
+  ['/videos/foto-per-foto.mp4', 2919243],
+  ['/videos/halaman-utama.mp4', 13511807],
+];
 
-function withTimeout(promise, ms) {
-  return Promise.race([
-    promise,
-    new Promise((resolve) => {
-      setTimeout(() => resolve({ timedOut: true }), ms);
-    }),
-  ]);
+function labelOf(url) {
+  return url.split('/').pop();
 }
 
-function preloadImage(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve({ ok: true, src });
-    img.onerror = () => resolve({ ok: false, src });
-    img.src = src;
-  });
-}
-
-function preloadFonts() {
-  if (typeof document === 'undefined' || !document.fonts) {
-    return Promise.resolve({ ok: true });
-  }
-  return withTimeout(document.fonts.ready.then(() => ({ ok: true })), CRITICAL_TIMEOUT_MS);
+function fetchWithProgress(url, onBytes, signal) {
+  return fetch(url, { cache: 'force-cache', signal })
+    .then(async (res) => {
+      if (!res.ok || !res.body) {
+        await res.blob().catch(() => null);
+        return;
+      }
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        onBytes(value.byteLength);
+      }
+    })
+    .catch(() => null);
 }
 
 /**
- * Lightweight critical-path preloader: only warms above-the-fold hero poster & fonts
- * so offscreen media & videos lazy-load naturally without hurting LCP or mobile data.
+ * Downloads the ENTIRE site media set (images + videos) into the browser HTTP cache
+ * while reporting byte-weighted progress. Failures never block the page.
  */
-export async function preloadCriticalAssets(onProgress) {
-  const tasks = [
-    ...CRITICAL_IMAGES.map((src) => () => withTimeout(preloadImage(src), CRITICAL_TIMEOUT_MS)),
-    () => preloadFonts(),
-  ];
+export async function preloadAllMedia(onProgress, { signal } = {}) {
+  const queue = MEDIA_MANIFEST;
+  const sizes = new Map(queue);
+  const total = [...sizes.values()].reduce((a, b) => a + b, 0) || 1;
 
+  let loaded = 0;
+  let doneCount = 0;
+  let current = labelOf(queue[0][0]);
   const startedAt = Date.now();
-  let completed = 0;
-  onProgress?.(20);
+  const emit = () =>
+    onProgress?.({
+      percent: Math.min(99, Math.round((loaded / total) * 100)),
+      done: doneCount,
+      total: queue.length,
+      current,
+    });
+  emit();
 
-  await Promise.all(
-    tasks.map(async (run) => {
-      await run();
-      completed += 1;
-      const pct = Math.min(95, Math.round(20 + (completed / tasks.length) * 75));
-      onProgress?.(pct);
-    }),
-  );
+  let cursor = 0;
+  async function worker() {
+    while (cursor < queue.length) {
+      const [url] = queue[cursor++];
+      const expected = sizes.get(url);
+      let got = 0;
+      current = labelOf(url);
+      const timeout = new AbortController();
+      const timer = setTimeout(() => timeout.abort(), FETCH_TIMEOUT_MS);
+      signal?.addEventListener('abort', () => timeout.abort(), { once: true });
+      await fetchWithProgress(
+        url,
+        (n) => {
+          got += n;
+          loaded += n;
+          emit();
+        },
+        timeout.signal,
+      );
+      clearTimeout(timer);
+      // Re-balance so a missing/short file never leaves the bar below 100%.
+      loaded += Math.max(0, expected - got);
+      doneCount += 1;
+      emit();
+    }
+  }
+
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+
+  if (document.fonts?.ready) {
+    await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
+  }
 
   const elapsed = Date.now() - startedAt;
   if (elapsed < MIN_CURTAIN_MS) {
     await new Promise((r) => setTimeout(r, MIN_CURTAIN_MS - elapsed));
   }
-
-  onProgress?.(100);
+  onProgress?.({ percent: 100, done: queue.length, total: queue.length, current: 'Selesai' });
 }
 
-export { preloadCriticalAssets as preloadAppAssets };
+export { preloadAllMedia as preloadCriticalAssets, preloadAllMedia as preloadAppAssets };

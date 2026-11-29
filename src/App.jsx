@@ -18,7 +18,12 @@ export default function App() {
 
   const [showCurtain, setShowCurtain] = useState(!isAdminRoute);
   const [isAppReady, setIsAppReady] = useState(isAdminRoute);
-  const [loadProgress, setLoadProgress] = useState(isAdminRoute ? 100 : 15);
+  const [loadState, setLoadState] = useState({
+    percent: isAdminRoute ? 100 : 0,
+    done: 0,
+    total: 0,
+    current: '',
+  });
 
   useEffect(() => {
     resetScrollOnReload();
@@ -39,11 +44,10 @@ export default function App() {
     }
 
     let cancelled = false;
-    preloadCriticalAssets((progress) => {
-      if (!cancelled) setLoadProgress(progress);
+    preloadCriticalAssets((state) => {
+      if (!cancelled) setLoadState(state);
     }).then(() => {
       if (!cancelled) {
-        setLoadProgress(100);
         setIsAppReady(true);
       }
     });
@@ -71,7 +75,10 @@ export default function App() {
 
           <LoadingScreen
             visible={showCurtain}
-            progress={loadProgress}
+            progress={loadState.percent}
+            done={loadState.done}
+            total={loadState.total}
+            current={loadState.current}
             onComplete={handleCurtainComplete}
           />
 
