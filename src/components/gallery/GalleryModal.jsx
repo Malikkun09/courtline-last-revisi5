@@ -129,7 +129,7 @@ export default function GalleryModal({
           <motion.button
             type="button"
             aria-label="Tutup galeri"
-            className="absolute inset-0 bg-black/75 backdrop-blur-xl"
+            className="absolute inset-0 bg-obsidian-950/90 backdrop-blur-xl"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

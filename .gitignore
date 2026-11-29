@@ -14,6 +14,7 @@ dist-ssr
 
 # Database (local dev)
 server/courtline.db
+server/courtline.db-*
 backups/
 
 # Logs

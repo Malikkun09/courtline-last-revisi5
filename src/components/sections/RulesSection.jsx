@@ -1,143 +1,166 @@
+import {
+  Footprints,
+  Clock,
+  ShieldBan,
+  Handshake,
+  Sparkles,
+  UtensilsCrossed,
+  AlertTriangle,
+  CigaretteOff,
+  CheckCircle2,
+} from 'lucide-react';
 import ScrollReveal from '../animations/ScrollReveal';
 import StaggerChildren, { StaggerItem } from '../animations/StaggerChildren';
+import MaskedHeading from '../motion/MaskedHeading';
 import LoadingImage from '../ui/LoadingImage';
 
-const rules = [
+const courtRules = [
   {
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-      </svg>
-    ),
-    text: 'Gunakan Sepatu Olahraga Non-Marking',
+    number: '01',
+    icon: Footprints,
+    title: 'Pakai sepatu olahraga non-marking',
+    desc: 'Sepatu ber-sol non-marking menjaga permukaan rumput sintetis tetap awet sekaligus memberi pijakan lebih aman saat berlari.',
   },
   {
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-    ),
-    text: 'Bermain sesuai durasi booking',
+    number: '02',
+    icon: Clock,
+    title: 'Bermain sesuai durasi booking',
+    desc: 'Mulai dan selesaikan permainan tepat waktu agar pemain pada sesi berikutnya bisa langsung masuk lapangan.',
   },
   {
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-      </svg>
-    ),
-    text: 'Dilarang secara sengaja memukul kaca',
+    number: '03',
+    icon: ShieldBan,
+    title: 'Dilarang memukul kaca secara sengaja',
+    desc: 'Jaga dinding kaca panoramik lapangan dan hindari memukul atau membenturkan raket ke kaca dengan sengaja.',
   },
   {
-    icon: (
-      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-      </svg>
-    ),
-    text: 'Jaga sportivitas dan fairplay',
+    number: '04',
+    icon: Handshake,
+    title: 'Jaga sportivitas dan fairplay',
+    desc: 'Saling menghormati antar pemain agar suasana pertandingan tetap sehat dan menyenangkan buat semua orang.',
+  },
+  {
+    number: '05',
+    icon: Sparkles,
+    title: 'Jaga kebersihan lapangan dan sekitar',
+    desc: 'Buang botol kosong, grip bekas, atau sampah ke tempat sampah yang tersedia di sisi koridor dan tribun.',
+  },
+  {
+    number: '06',
+    icon: UtensilsCrossed,
+    title: 'Tidak membawa makanan ke dalam lapangan',
+    desc: 'Nikmati camilan dan makanan di area café, tribun, atau lounge agar lapangan selalu bersih dan tidak licin.',
   },
 ];
 
-function CancellationPolicy() {
-  return (
-    <>
-      <span className="mb-4 inline-block rounded-full bg-red-50 px-4 py-1.5 text-xs font-semibold tracking-wider text-red-700 dark:bg-red-900/30 dark:text-red-400">
-        KEBIJAKAN PEMBATALAN
-      </span>
-      <div className="overflow-hidden rounded-2xl border-2 border-red-200 bg-red-50/30 dark:border-red-900/30 dark:bg-red-950/20">
-        <div className="p-8 sm:p-10">
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-400">
-            <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-            </svg>
-          </div>
-          <h3 className="font-display text-2xl font-bold text-red-800 dark:text-red-300">
-            Reservasi tidak dapat dibatalkan
-          </h3>
-          <p className="mt-3 leading-relaxed text-red-700 dark:text-red-400">
-            Setiap booking yang telah dikonfirmasi bersifat final.
-            Reservasi tidak dapat dibatalkan dan <strong>tidak berlaku refund</strong>.
-            Pastikan jadwal Anda sesuai sebelum melakukan pemesanan.
-          </p>
-        </div>
-      </div>
-    </>
-  );
-}
-
 export default function RulesSection() {
   return (
-    <section id="rules" className="bg-gray-50 py-16 dark:bg-gray-900/50 sm:py-24 md:py-32">
+    <section id="rules" className="relative bg-ivory-200/75 py-24 text-ink sm:py-32">
       <div className="container-court">
-        <div className="grid gap-8 sm:gap-12 lg:grid-cols-2 lg:items-start">
-          {/* Aturan Bermain — mobile: 1 | desktop: kolom kiri atas */}
-          <ScrollReveal className="order-1 lg:col-start-1 lg:row-start-1">
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-              <LoadingImage
-                src="/images/fasilitas/sarana/courtlineplayingrules.jpg"
-                alt="Aturan Bermain Courtline"
-                wrapperClassName="rules-card-image w-full"
-                className="rules-card-image__photo"
-              />
-              <div className="p-4 sm:p-6 md:p-8">
-                <span className="mb-3 inline-block rounded-full bg-court-50 px-3 py-1 text-xs font-semibold tracking-wider text-court-700 dark:bg-court-900/50 dark:text-court-400 sm:mb-4 sm:px-4 sm:py-1.5">
-                  ATURAN VENUE
-                </span>
-                <h2 className="font-display text-xl font-bold tracking-tight sm:text-2xl md:text-3xl">Aturan Bermain</h2>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:mt-3 sm:text-base md:text-lg">
-                  Demi kenyamanan dan keamanan bersama, mohon patuhi aturan berikut saat bermain di Courtline.
-                </p>
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+          {/* Official 6 Court Rules */}
+          <div className="lg:col-span-7">
+            <p className="text-sm font-semibold text-court-600">Etika &amp; Aturan Venue</p>
+            <MaskedHeading
+              as="h2"
+              className="section-title mt-3 text-ink"
+              lines={[{ text: 'Aturan main di Courtline.' }]}
+            />
+            <ScrollReveal className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+              Supaya kondisi lapangan selalu prima dan nyaman dipakai bersama, mohon ikuti enam
+              aturan dasar yang juga terpasang di dalam area hall kami.
+            </ScrollReveal>
 
-                <StaggerChildren className="mt-4 space-y-2 sm:mt-6 sm:space-y-3">
-                  {rules.map((rule) => (
-                    <StaggerItem key={rule.text}>
-                      <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 p-3 transition-colors hover:border-court-200 dark:border-gray-700 dark:bg-gray-800/50 dark:hover:border-court-800 sm:gap-4 sm:p-4">
-                        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-court-50 text-court-600 dark:bg-court-900/30 dark:text-court-400 sm:h-10 sm:w-10">
-                          {rule.icon}
+            <StaggerChildren className="mt-8 grid gap-4 sm:grid-cols-2">
+              {courtRules.map((rule) => {
+                const Icon = rule.icon;
+                return (
+                  <StaggerItem key={rule.number}>
+                    <div className="surface-light flex h-full flex-col p-5 transition-colors hover:border-court-500/35">
+                      <div className="flex items-center justify-between">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-court-100 text-court-800">
+                          <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
                         </div>
-                        <p className="text-sm font-medium text-gray-800 dark:text-gray-200 sm:text-base">{rule.text}</p>
+                        <span className="font-mono text-xs text-ink-subtle">{rule.number}</span>
                       </div>
-                    </StaggerItem>
-                  ))}
-                </StaggerChildren>
-              </div>
-            </div>
-          </ScrollReveal>
+                      <h3 className="mt-4 font-display text-base font-bold text-ink">
+                        {rule.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                        {rule.desc}
+                      </p>
+                    </div>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerChildren>
+          </div>
 
-          {/* Aturan Bebas Merokok — mobile: 2 | desktop: kolom kiri bawah */}
-          <ScrollReveal delay={0.1} className="order-2 lg:col-start-1 lg:row-start-2">
-            <div>
-              <h3 className="mb-3 font-display text-lg font-bold sm:mb-4 sm:text-xl">Aturan Bebas Merokok</h3>
-              <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-                <LoadingImage
-                  src="/images/fasilitas/sarana/aturanmerokok.png"
-                  alt="Aturan Bebas Merokok"
-                  wrapperClassName="rules-card-image w-full"
-                  className="rules-card-image__photo"
-                />
-                <div className="space-y-3 p-4 sm:space-y-4 sm:p-6">
-                  <p className="text-xs leading-relaxed text-gray-600 dark:text-gray-400 sm:text-sm md:text-base">
-                    Kami memperbolehkan penggunaan rokok elektrik seperti IQOS dan RELX selama tidak mengganggu pemain lain serta tidak menghasilkan asap berlebihan.
-                  </p>
-                  <div className="rounded-xl bg-green-50 px-3 py-2.5 dark:bg-green-900/20 sm:px-4 sm:py-3">
-                    <h4 className="text-xs font-semibold text-green-800 dark:text-green-300 sm:text-sm">WE ALLOW E-CIGARETTE</h4>
+          {/* Cancellation & Smoking Policy */}
+          <div className="space-y-6 lg:sticky lg:top-24 lg:col-span-5">
+            <ScrollReveal delay={0.08}>
+              <div className="rounded-2xl border border-red-900/15 bg-red-50/80 p-6 shadow-card sm:p-7">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
+                    <AlertTriangle className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <div className="rounded-xl bg-red-50 px-3 py-2.5 dark:bg-red-900/20 sm:px-4 sm:py-3">
-                    <h4 className="text-xs font-semibold leading-snug text-red-800 dark:text-red-300 sm:text-sm">
-                      BUT, NO SMOKING OF TOBACCO CIGARETTES INSIDE THE FACILITY
-                    </h4>
+                  <div>
+                    <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-red-700">
+                      Kebijakan Pembatalan
+                    </p>
+                    <h3 className="font-display text-lg font-bold text-red-950">
+                      Reservasi bersifat final
+                    </h3>
+                  </div>
+                </div>
+                <p className="mt-4 text-sm leading-relaxed text-red-900/90">
+                  Booking yang sudah dikonfirmasi tidak dapat dibatalkan dan{' '}
+                  <strong className="font-semibold text-red-950">tidak berlaku refund</strong>. Cek
+                  kembali tanggal, jam, dan nama lapangan sebelum membayar di AYO Indonesia.
+                </p>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal delay={0.14}>
+              <div className="surface-light overflow-hidden">
+                <div className="grid grid-cols-5 items-stretch">
+                  <div className="col-span-2 bg-obsidian-950">
+                    <LoadingImage
+                      src="/images/optimized/thumbs/aturanmerokok.webp"
+                      alt="Papan aturan bebas asap rokok tembakau di dalam area Courtline"
+                      deferUntilVisible
+                      wrapperClassName="h-full min-h-[180px] w-full"
+                      skeletonClassName="on-dark"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="col-span-3 flex flex-col justify-between p-5">
+                    <div>
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
+                        Aturan Area Indoor
+                      </p>
+                      <h3 className="mt-1 font-display text-base font-bold text-ink">
+                        Bebas rokok tembakau di dalam
+                      </h3>
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+                        Rokok elektrik (IQOS/RELX) diperbolehkan selama tidak mengganggu pemain lain
+                        dan tidak menimbulkan asap berlebih.
+                      </p>
+                    </div>
+                    <div className="mt-4 space-y-2">
+                      <div className="flex items-center gap-2 rounded-lg bg-court-100/80 px-2.5 py-1.5 text-[11px] font-semibold text-court-900">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>E-Cigarette diperbolehkan</span>
+                      </div>
+                      <div className="flex items-center gap-2 rounded-lg bg-red-100/80 px-2.5 py-1.5 text-[11px] font-semibold text-red-900">
+                        <CigaretteOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>Tanpa rokok tembakau indoor</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </ScrollReveal>
-
-          {/* Kebijakan Pembatalan — sticky dari atas foto venue, stop gulir di ujung aturan merokok */}
-          <div className="order-3 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:self-stretch">
-            <div className="lg:sticky lg:top-24">
-              <ScrollReveal delay={0.2}>
-                <CancellationPolicy />
-              </ScrollReveal>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </div>

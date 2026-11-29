@@ -1,15 +1,56 @@
-import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-export default function ScrollReveal({ children, className = '', delay = 0 }) {
+gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * 60fps GSAP ScrollTrigger reveal (GPU-composited transform + opacity only).
+ * Automatically renders immediately visible under `prefers-reduced-motion`.
+ */
+export default function ScrollReveal({
+  children,
+  className = '',
+  delay = 0,
+  y = 26,
+  duration = 0.78,
+}) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { opacity: 0, y, willChange: 'transform, opacity' },
+        {
+          opacity: 1,
+          y: 0,
+          duration,
+          delay,
+          ease: 'power3.out',
+          clearProps: 'transform,willChange',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 86%',
+            once: true,
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [delay, y, duration]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.6, delay, ease: 'easeOut' }}
-      className={className}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }

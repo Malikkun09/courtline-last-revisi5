@@ -1,41 +1,55 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import { ArrowUpRight, Star, CheckCircle2, MessageSquarePlus } from 'lucide-react';
 import ScrollReveal from '../animations/ScrollReveal';
+import MaskedHeading from '../motion/MaskedHeading';
+import MagneticButton from '../motion/MagneticButton';
 import BookingLink from '../ui/BookingLink';
 import useVenueStats from '../../hooks/useVenueStats';
 import { API_ENDPOINTS } from '../../config/api';
-import { AYO_SOURCE_URL } from '../../config/ayoSnapshot';
+import { AYO_REVIEWS, AYO_SOURCE_URL, AYO_SNAPSHOT_UPDATED_AT } from '../../config/ayoSnapshot';
 import { formatDateId } from '../../utils/formatDateId';
 
 const SOURCE_LABELS = {
-  ayo: 'AYO',
+  ayo: 'AYO Indonesia',
   curated: 'Courtline',
-  local: 'Pengunjung',
+  local: 'Pengunjung Web',
 };
 
-function StarRating({ rating }) {
+function StarRow({ rating = 5 }) {
   return (
-    <div className="flex gap-0.5">
+    <div className="flex items-center gap-0.5" aria-label={`Rating ${rating} dari 5 bintang`}>
       {[...Array(5)].map((_, i) => (
-        <svg
+        <Star
           key={i}
-          className={`h-4 w-4 ${i < rating ? 'text-yellow-400' : 'text-gray-300 dark:text-gray-600'}`}
-          fill="currentColor"
-          viewBox="0 0 20 20"
-        >
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
+          className={`h-3.5 w-3.5 ${
+            i < rating ? 'fill-amber-400 text-amber-400' : 'text-obsidian-900/15'
+          }`}
+          aria-hidden="true"
+        />
       ))}
     </div>
   );
 }
 
-function SourceBadge({ source }) {
-  const label = SOURCE_LABELS[source] || source;
+function MetricBar({ label, score }) {
+  const numeric = typeof score === 'number' ? score : null;
+  const pct = numeric ? Math.min(100, Math.round((numeric / 5) * 100)) : 0;
+
   return (
-    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-      {label}
-    </span>
+    <div>
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-ink-muted">{label}</span>
+        <span className="font-mono font-semibold text-ink">
+          {numeric != null ? numeric.toFixed(2) : '—'}
+        </span>
+      </div>
+      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-obsidian-900/10">
+        <div
+          className="h-full rounded-full bg-court-500 transition-all duration-700"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -43,33 +57,51 @@ export default function ReviewsSection() {
   const venueStats = useVenueStats();
   const [reviews, setReviews] = useState([]);
   const [comments, setComments] = useState([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
+    let active = true;
     const load = async () => {
       try {
         const [reviewsRes, commentsRes] = await Promise.all([
           fetch(API_ENDPOINTS.reviews),
           fetch(API_ENDPOINTS.comments),
         ]);
-        if (reviewsRes.ok) setReviews(await reviewsRes.json());
-        if (commentsRes.ok) setComments(await commentsRes.json());
+        if (!active) return;
+        if (reviewsRes.ok) {
+          const data = await reviewsRes.json();
+          setReviews(Array.isArray(data) && data.length > 0 ? data : AYO_REVIEWS);
+        } else {
+          setReviews(AYO_REVIEWS);
+        }
+        if (commentsRes.ok) {
+          const cData = await commentsRes.json();
+          setComments(Array.isArray(cData) ? cData : []);
+        }
       } catch {
-        // Keep empty state on failure
+        if (!active) return;
+        setReviews(AYO_REVIEWS);
+      } finally {
+        if (active) setLoadingReviews(false);
       }
     };
     load();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim() || !message.trim()) return;
     setSubmitting(true);
-    setError('');
+    setErrorMessage('');
+    setStatusMessage('');
     try {
       const res = await fetch(API_ENDPOINTS.comments, {
         method: 'POST',
@@ -79,186 +111,257 @@ export default function ReviewsSection() {
       if (res.ok) {
         setName('');
         setMessage('');
-        setSuccess(true);
-        setTimeout(() => setSuccess(false), 5000);
+        setStatusMessage(
+          'Komentar diterima. Tim Courtline akan meninjau sebelum menampilkannya di halaman ini.',
+        );
       } else {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || 'Gagal mengirim komentar. Silakan coba lagi.');
+        setErrorMessage(data.error || 'Komentar gagal dikirim. Coba kirim ulang beberapa saat lagi.');
       }
     } catch {
-      setError('Terjadi kesalahan. Silakan coba lagi.');
+      setErrorMessage('Server belum merespons. Silakan coba lagi nanti.');
+    } finally {
+      setSubmitting(false);
     }
-    setSubmitting(false);
   };
 
-  const updatedLabel = formatDateId(venueStats.updated_at);
+  const updatedLabel = formatDateId(venueStats.updated_at || AYO_SNAPSHOT_UPDATED_AT);
 
   return (
-    <section id="reviews" className="bg-gray-50 py-24 dark:bg-gray-900/50 sm:py-32">
+    <section id="reviews" className="relative bg-ivory-100 py-24 text-ink sm:py-32 lg:py-36">
       <div className="container-court">
-        <ScrollReveal className="text-center">
-          <span className="mb-4 inline-block rounded-full bg-court-50 px-4 py-1.5 text-xs font-semibold tracking-wider text-court-700 dark:bg-court-900/50 dark:text-court-400">
-            REVIEWS
-          </span>
-          <h2 className="section-title">What Players Say</h2>
-          <p className="section-subtitle">
-            Pengalaman nyata dari pengunjung dan pemain yang telah menghabiskan waktu di Courtline.
-          </p>
-          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
-            Berdasarkan data yang diperbarui secara berkala dari{' '}
-            <a
-              href={AYO_SOURCE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-court-600 dark:hover:text-court-400"
-            >
-              AYO Indonesia
-            </a>
-            {updatedLabel ? ` · Diperbarui pada: ${updatedLabel}` : ''}
-          </p>
-
-          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-            <div className="inline-flex items-center gap-3 rounded-full border border-yellow-200 bg-yellow-50 px-5 py-2 dark:border-yellow-800 dark:bg-yellow-950/30">
-              <StarRating rating={Math.round(venueStats.rating)} />
-              <span className="font-display text-lg font-bold text-yellow-700 dark:text-yellow-400">
-                {venueStats.rating.toFixed(1)}
-              </span>
-              <span className="text-sm text-gray-600 dark:text-gray-400">
-                · {venueStats.review_count} Rating · {venueStats.review_total} Ulasan
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-900">
-              <span className="text-gray-500 dark:text-gray-400">Kebersihan</span>
-              <span className="font-semibold text-court-600 dark:text-court-400">
-                {venueStats.cleanliness_rating?.toFixed(2) ?? '—'}
-              </span>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
-              <span className="text-gray-500 dark:text-gray-400">Kondisi Lapangan</span>
-              <span className="font-semibold text-court-600 dark:text-court-400">
-                {venueStats.court_condition_rating?.toFixed(2) ?? '—'}
-              </span>
-              <span className="text-gray-300 dark:text-gray-600">·</span>
-              <span className="text-gray-500 dark:text-gray-400">Komunikasi</span>
-              <span className="font-semibold text-court-600 dark:text-court-400">
-                {venueStats.communication_rating?.toFixed(2) ?? '—'}
-              </span>
-            </div>
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="text-sm font-semibold text-court-600">Ulasan Pemain</p>
+            <MaskedHeading
+              as="h2"
+              className="section-title mt-3 text-ink"
+              lines={[{ text: 'Kesan asli pemain' }, { text: 'di halaman AYO Courtline.' }]}
+            />
+            <ScrollReveal className="mt-4 max-w-xl text-base leading-relaxed text-ink-muted">
+              Semua kutipan di bawah diambil apa adanya dari ulasan terverifikasi pemain di profil
+              resmi{' '}
+              <a
+                href={AYO_SOURCE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-court-600 underline decoration-court-600/40 underline-offset-4 hover:text-court-700"
+              >
+                AYO Indonesia
+              </a>
+              .
+            </ScrollReveal>
           </div>
-        </ScrollReveal>
 
-        <div className="mt-12 space-y-6">
-          {reviews.map((review) => (
-            <ScrollReveal key={review.id}>
-              <div className="card-court">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-court-100 font-semibold text-court-700 dark:bg-court-900/50 dark:text-court-400">
-                    {review.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold">{review.name}</p>
-                      {review.rating ? <StarRating rating={review.rating} /> : null}
-                      <SourceBadge source={review.source} />
-                    </div>
-                    {review.court && (
-                      <p className="text-xs font-medium text-court-600 dark:text-court-400">{review.court}</p>
-                    )}
-                    <p className="text-xs text-gray-500">
-                      {formatDateId(review.review_date || review.created_at)}
+          {/* Verified Rating Ledger */}
+          <ScrollReveal delay={0.08} className="lg:col-span-5">
+            <div className="surface-light p-6 sm:p-7">
+              <div className="flex items-center justify-between border-b border-obsidian-900/10 pb-5">
+                <div className="flex items-baseline gap-2.5">
+                  <span className="font-display text-4xl font-bold text-ink sm:text-5xl">
+                    {venueStats.rating.toFixed(1)}
+                  </span>
+                  <div>
+                    <StarRow rating={Math.round(venueStats.rating)} />
+                    <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                      {venueStats.review_count} Rating · {venueStats.review_total} Ulasan
                     </p>
-                    <p className="mt-4 leading-relaxed text-gray-700 dark:text-gray-300">{review.message}</p>
                   </div>
                 </div>
+                <a
+                  href={AYO_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-obsidian-900/15 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-ink transition-colors hover:border-court-500 hover:text-court-600"
+                >
+                  <span>AYO</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
               </div>
-            </ScrollReveal>
-          ))}
+
+              <div className="mt-5 space-y-3">
+                <MetricBar label="Kebersihan Venue" score={venueStats.cleanliness_rating} />
+                <MetricBar label="Kondisi Lapangan" score={venueStats.court_condition_rating} />
+                <MetricBar label="Komunikasi & Layanan" score={venueStats.communication_rating} />
+              </div>
+
+              {updatedLabel && (
+                <p className="mt-5 font-mono text-[10px] text-ink-subtle">
+                  Sumber: AYO Indonesia · Diperbarui {updatedLabel}
+                </p>
+              )}
+            </div>
+          </ScrollReveal>
         </div>
 
-        {comments.length > 0 && (
-          <div className="mt-16">
-            <h3 className="mb-6 text-center font-display text-xl font-semibold">Komentar Pengunjung</h3>
-            <div className="space-y-6">
-              {comments.map((comment) => (
-                <ScrollReveal key={comment.id}>
-                  <div className="card-court border-dashed">
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                        {comment.name.charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <p className="font-semibold">{comment.name}</p>
-                          <SourceBadge source="local" />
-                        </div>
-                        <p className="text-xs text-gray-500">{formatDateId(comment.created_at)}</p>
-                        <p className="mt-3 leading-relaxed text-gray-700 dark:text-gray-300">{comment.message}</p>
-                      </div>
+        {/* Real Verbatim AYO Reviews (Editorial Attribution, Zero Fake/Initials Avatars) */}
+        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {!loadingReviews &&
+            reviews.map((review, idx) => (
+              <ScrollReveal
+                key={review.id || `${review.name}-${idx}`}
+                delay={Math.min(idx * 0.04, 0.2)}
+              >
+                <article className="surface-light flex h-full flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      {review.rating ? <StarRow rating={review.rating} /> : <span />}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ivory-200 px-2.5 py-0.5 font-mono text-[10px] font-medium text-ink-muted">
+                        <CheckCircle2 className="h-3 w-3 text-court-600" aria-hidden="true" />
+                        {SOURCE_LABELS[review.source] || review.source}
+                      </span>
                     </div>
+
+                    <p className="mt-4 text-sm leading-relaxed text-ink sm:text-[15px]">
+                      &ldquo;{review.message}&rdquo;
+                    </p>
                   </div>
-                </ScrollReveal>
+
+                  <div className="mt-6 flex items-end justify-between border-t border-obsidian-900/10 pt-4">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-ink">{review.name}</p>
+                      {review.court && (
+                        <p className="mt-0.5 font-mono text-[11px] text-court-600">
+                          {review.court}
+                        </p>
+                      )}
+                    </div>
+                    <time className="shrink-0 font-mono text-[10px] text-ink-subtle">
+                      {formatDateId(review.review_date || review.created_at)}
+                    </time>
+                  </div>
+                </article>
+              </ScrollReveal>
+            ))}
+        </div>
+
+        {/* Approved Local Visitor Comments */}
+        {comments.length > 0 && (
+          <div className="mt-14 border-t border-obsidian-900/10 pt-12">
+            <h3 className="font-display text-xl font-bold text-ink">Komentar Pengunjung Website</h3>
+            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {comments.map((comment) => (
+                <article key={comment.id} className="surface-light border-dashed p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-ink">{comment.name}</p>
+                    <span className="font-mono text-[10px] text-ink-subtle">
+                      {formatDateId(comment.created_at)}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{comment.message}</p>
+                </article>
               ))}
             </div>
           </div>
         )}
 
-        <ScrollReveal className="mt-12">
-          <div className="mx-auto max-w-xl">
-            <h3 className="mb-2 text-center font-display text-xl font-semibold">Tinggalkan Komentar</h3>
-            <p className="mb-6 text-center text-sm text-gray-500 dark:text-gray-400">
-              Komentar Anda akan ditinjau sebelum ditampilkan di halaman ini.
-            </p>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Nama Anda"
-                required
-                maxLength={100}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm transition-colors focus:border-court-500 focus:outline-none focus:ring-2 focus:ring-court-500/20 dark:border-gray-700 dark:bg-gray-900"
-              />
-              <textarea
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Tulis komentar Anda..."
-                rows={4}
-                required
-                maxLength={500}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm transition-colors focus:border-court-500 focus:outline-none focus:ring-2 focus:ring-court-500/20 dark:border-gray-700 dark:bg-gray-900"
-              />
-              {success && (
-                <motion.p
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-center text-sm text-court-600"
-                >
-                  Komentar terkirim dan menunggu moderasi.
-                </motion.p>
-              )}
-              {error && (
-                <motion.p
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-center text-sm text-red-500"
-                >
-                  {error}
-                </motion.p>
-              )}
-              <button type="submit" disabled={submitting} className="btn-primary w-full justify-center">
-                {submitting ? 'Mengirim...' : 'Kirim Komentar'}
-              </button>
-            </form>
-          </div>
-        </ScrollReveal>
+        {/* Visitor Comment Form + CTA */}
+        <div className="mt-14 grid gap-6 lg:grid-cols-12">
+          <ScrollReveal className="lg:col-span-7">
+            <div className="surface-light p-6 sm:p-8">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-court-100 text-court-800">
+                  <MessageSquarePlus className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-bold text-ink">Tulis ulasan singkat</h3>
+                  <p className="text-xs text-ink-muted">
+                    Komentar ditinjau dulu oleh admin sebelum tampil di halaman ini.
+                  </p>
+                </div>
+              </div>
 
-        <ScrollReveal className="mt-14 text-center">
-          <BookingLink className="btn-primary">
-            Book Your Next Match
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
-          </BookingLink>
-        </ScrollReveal>
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="comment-name" className="mb-1.5 block text-xs font-semibold text-ink">
+                    Nama Anda
+                  </label>
+                  <input
+                    id="comment-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Contoh: Raka Pratama"
+                    required
+                    maxLength={100}
+                    className="w-full rounded-xl border border-obsidian-900/15 bg-white px-4 py-3 text-base text-ink placeholder:text-ink-subtle focus:border-court-500 focus:outline-none focus:ring-2 focus:ring-court-500/20 sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="comment-message"
+                    className="mb-1.5 block text-xs font-semibold text-ink"
+                  >
+                    Komentar (maksimal 500 karakter)
+                  </label>
+                  <textarea
+                    id="comment-message"
+                    name="message"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Bagikan kesan bermain Anda di Vibora atau Bandeja Court..."
+                    rows={3}
+                    required
+                    maxLength={500}
+                    className="w-full rounded-xl border border-obsidian-900/15 bg-white px-4 py-3 text-base text-ink placeholder:text-ink-subtle focus:border-court-500 focus:outline-none focus:ring-2 focus:ring-court-500/20 sm:text-sm"
+                  />
+                </div>
+
+                {/* Stable WCAG 2.2 live regions mounted before messages populate */}
+                <div role="status" aria-live="polite">
+                  {statusMessage && (
+                    <p className="rounded-xl bg-court-100 px-4 py-2.5 text-xs font-medium text-court-900">
+                      {statusMessage}
+                    </p>
+                  )}
+                </div>
+                <div role="alert" aria-live="assertive">
+                  {errorMessage && (
+                    <p className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700">
+                      {errorMessage}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-dark w-full sm:w-auto disabled:opacity-60"
+                >
+                  {submitting ? 'Mengirim...' : 'Kirim Komentar'}
+                </button>
+              </form>
+            </div>
+          </ScrollReveal>
+
+          <ScrollReveal delay={0.1} className="lg:col-span-5">
+            <div className="flex h-full flex-col justify-between rounded-2xl bg-obsidian-900 p-7 text-ivory-50 shadow-dark-float court-grid-pattern sm:p-8">
+              <div>
+                <p className="text-xs font-semibold text-court-400">Siap coba sendiri?</p>
+                <h3 className="mt-3 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                  Pesan sesi berikutnya di Courtline.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-ivory-100/75">
+                  Lihat semua ulasan pemain terbaru, jam yang masih kosong hari ini, dan selesaikan
+                  booking resmi Anda lewat AYO Indonesia.
+                </p>
+              </div>
+              <div className="mt-8">
+                <MagneticButton className="w-full">
+                  <BookingLink
+                    source="reviews_cta"
+                    className="btn-primary w-full justify-center py-4"
+                  >
+                    <span>Cek Slot &amp; Booking di AYO</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </BookingLink>
+                </MagneticButton>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
       </div>
     </section>
   );

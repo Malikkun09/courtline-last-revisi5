@@ -1,143 +1,317 @@
 import { useState } from 'react';
-import { motion } from 'motion/react';
+import {
+  Coffee,
+  Droplets,
+  CupSoda,
+  UtensilsCrossed,
+  Car,
+  Bike,
+  Wifi,
+  ShoppingBag,
+  Users,
+  Shirt,
+  Sparkles,
+  Home,
+} from 'lucide-react';
 import ScrollReveal from '../animations/ScrollReveal';
-import BookingLink from '../ui/BookingLink';
+import ClipReveal from '../animations/ClipReveal';
+import StaggerChildren, { StaggerItem } from '../animations/StaggerChildren';
+import MaskedHeading from '../motion/MaskedHeading';
+import LoadingImage from '../ui/LoadingImage';
 
-const allFacilities = [
-  {
-    id: 'indoor',
-    category: 'Sports',
-    icon: (
-      <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z" />
-      </svg>
-    ),
-    title: 'Indoor Venue',
-    desc: 'Nikmati pengalaman bermain padel di venue indoor yang modern dan nyaman, dirancang untuk mendukung aktivitas olahraga dan interaksi komunitas sepanjang hari.',
-  },
-  {
-    id: 'spectator',
-    category: 'Comfort',
-    icon: (
-      <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-      </svg>
-    ),
-    title: 'Spectator Area',
-    desc: 'Area penonton yang nyaman untuk menikmati jalannya pertandingan dan mendukung teman, keluarga, maupun komunitas dengan pengalaman menonton yang menyenangkan.',
-  },
-  {
-    id: 'cafe',
-    category: 'Amenities',
-    icon: (
-      <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
-      </svg>
-    ),
-    title: 'Cafe',
-    desc: 'Nikmati pilihan makanan ringan dan minuman segar di area Cafe yang nyaman. Tempat ideal untuk bersantai, mengisi energi, dan menikmati suasana Courtline sebelum maupun setelah bermain.',
-  },
-  {
-    id: 'shower',
-    category: 'Amenities',
-    icon: (
-      <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
-      </svg>
-    ),
-    title: 'Shower & Changing Room',
-    desc: 'Fasilitas shower dan ruang ganti yang bersih, nyaman, dan terawat untuk membantu Anda kembali segar setelah sesi permainan.',
-  },
-  {
-    id: 'musholla',
-    category: 'Amenities',
-    icon: (
-      <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1" />
-      </svg>
-    ),
-    title: 'Musholla',
-    desc: 'Tempat ibadah yang bersih dan nyaman tersedia di dalam venue untuk mendukung kebutuhan beribadah para pengunjung.',
-  },
-  {
-    id: 'parking',
-    category: 'Comfort',
-    icon: (
-      <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
-      </svg>
-    ),
-    title: 'Parkir Area',
-    desc: 'Area parkir yang mudah diakses untuk kendaraan roda dua maupun roda empat, memberikan kenyamanan sejak Anda tiba di venue.',
-  },
+const washroomPhotos = [
+  { src: '/images/optimized/thumbs/fasilitastoilet.webp', label: 'Area Vanity Marmer' },
+  { src: '/images/optimized/thumbs/showerroom.webp', label: 'Hot Shower Room' },
+  { src: '/images/optimized/thumbs/tempatsantaiditoilet.webp', label: 'Ruang Ganti Ber-AC' },
+  { src: '/images/optimized/thumbs/tempatuntuk.webp', label: 'Cermin Backlit & Hair Dryer' },
 ];
 
-const categories = ['All', 'Sports', 'Amenities', 'Comfort'];
+const verifiedAmenities = [
+  { icon: Coffee, name: 'Café & Resto', desc: 'Tempat duduk santai untuk pesan minuman dan camilan sebelum atau usai sesi.' },
+  { icon: UtensilsCrossed, name: 'Makanan Ringan', desc: 'Tersedia pilihan snack praktis langsung di area café venue.' },
+  { icon: CupSoda, name: 'Minuman Dingin', desc: 'Air mineral, minuman isotonik, dan pilihan minuman dingin di kulkas café.' },
+  { icon: Droplets, name: 'Hot Shower', desc: 'Kamar bilas dengan air hangat dan perlengkapan mandi yang terawat.' },
+  { icon: Shirt, name: 'Ruang Ganti Ber-AC', desc: 'Ruang ganti sejuk berlapis panel kayu dengan bangku empuk.' },
+  { icon: Sparkles, name: 'Toilet & Vanity Marmer', desc: 'Toilet bersih dengan countertop marmer, cermin LED, dan hair dryer.' },
+  { icon: Users, name: 'Tribun & Lounge', desc: 'Tribun bertingkat dengan meja kecil, stop kontak, serta dek duduk kayu.' },
+  { icon: ShoppingBag, name: 'Sports Shop', desc: 'Meja resepsionis membantu kebutuhan perlengkapan padel di lokasi.' },
+  { icon: Home, name: 'Musholla', desc: 'Ruang ibadah bersih dan tenang di dalam area venue.' },
+  { icon: Car, name: 'Parkir Mobil', desc: 'Area parkir mobil lapang di kawasan Blue Sky Industrial Estate.' },
+  { icon: Bike, name: 'Parkir Motor', desc: 'Area parkir motor dekat pintu masuk yang mudah diakses.' },
+  { icon: Wifi, name: 'Wi-Fi', desc: 'Akses internet tersedia untuk pemain dan pengunjung di seluruh venue.' },
+];
 
 export default function FacilitiesSection() {
-  const [activeFilter, setActiveFilter] = useState('All');
+  const [washroomIdx, setWashroomIdx] = useState(0);
+  const [outdoorTab, setOutdoorTab] = useState('musholla');
 
-  const filtered =
-    activeFilter === 'All'
-      ? allFacilities
-      : allFacilities.filter((f) => f.category === activeFilter);
+  const activeWashroom = washroomPhotos[washroomIdx];
 
   return (
-    <section id="facilities" className="bg-gray-50 py-24 dark:bg-gray-900/50 sm:py-32">
+    <section
+      id="facilities"
+      className="relative bg-ivory-100 py-24 text-ink sm:py-32 lg:py-36"
+    >
       <div className="container-court">
-        <ScrollReveal className="text-center">
-          <span className="mb-4 inline-block rounded-full bg-court-50 px-4 py-1.5 text-xs font-semibold tracking-wider text-court-700 dark:bg-court-900/50 dark:text-court-400">
-            FASILITAS
-          </span>
-          <h2 className="section-title">Fasilitas Premium</h2>
-          <p className="section-subtitle">
-            Dirancang untuk mendukung setiap pemain dengan lingkungan yang bersih, nyaman, dan profesional.
-          </p>
-        </ScrollReveal>
-
-        {/* Filter Buttons */}
-        <div className="mt-10 flex flex-wrap justify-center gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveFilter(cat)}
-              className={`rounded-full px-5 py-2 text-sm font-medium transition-all ${
-                activeFilter === cat
-                  ? 'bg-court-600 text-white shadow-md'
-                  : 'bg-white text-gray-600 shadow-sm hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="text-sm font-semibold text-court-600">Fasilitas &amp; Amenitas</p>
+            <MaskedHeading
+              as="h2"
+              className="section-title mt-3 text-ink"
+              lines={[{ text: 'Nyaman sebelum turun,' }, { text: 'segar setelah selesai.' }]}
+            />
+          </div>
+          <ScrollReveal delay={0.08} className="lg:col-span-5">
+            <p className="section-subtitle">
+              Detail kecil menentukan apakah sebuah venue enak dikunjungi rutin. Semua fasilitas di
+              bawah ini adalah kondisi asli yang bisa langsung Anda pakai di Courtline.
+            </p>
+          </ScrollReveal>
         </div>
 
-        {/* Grid */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((f, i) => (
-            <motion.div
-              key={`${activeFilter}-${f.id}`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: i * 0.05 }}
-              className="card-court group cursor-default"
-              whileHover={{ y: -4 }}
-            >
-              <div className="mb-4 inline-flex rounded-xl bg-court-50 p-3 text-court-600 transition-colors group-hover:bg-court-100 dark:bg-court-900/30 dark:text-court-400 dark:group-hover:bg-court-900/50">
-                {f.icon}
+        {/* Asymmetric Editorial Photo Grid */}
+        <div className="mt-14 grid gap-6 lg:grid-cols-12">
+          <ClipReveal className="lg:col-span-7">
+            <article className="surface-light-interactive group flex h-full flex-col overflow-hidden">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-obsidian-900">
+                <LoadingImage
+                  src="/images/optimized/thumbs/tempatnonton-otherside.webp"
+                  alt="Tribun penonton bertingkat Courtline dengan aksen meja hijau dan stop kontak"
+                  deferUntilVisible
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-obsidian-950/80 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-md">
+                  Tribun &amp; Area Komunal
+                </span>
               </div>
-              <h3 className="mb-2 font-display text-lg font-semibold">{f.title}</h3>
-              <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-400">{f.desc}</p>
-            </motion.div>
-          ))}
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-ink">
+                    Tribun Bertingkat &amp; Lounge Kayu
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-muted sm:text-base">
+                    Duduk menonton dari tribun bertingkat dengan meja kecil dan stop kontak di
+                    setiap baris, jadi ponsel Anda tetap terisi sambil menunggu giliran main. Di
+                    ujung selasar ada dek lounge kayu yang tenang buat mengobrol.
+                  </p>
+                </div>
+                <div className="mt-6 flex flex-wrap gap-2 border-t border-obsidian-900/10 pt-4 font-mono text-[11px] text-ink-muted">
+                  <span className="rounded-full bg-ivory-200 px-3 py-1">Pandangan Langsung ke Court</span>
+                  <span className="rounded-full bg-ivory-200 px-3 py-1">Stop Kontak Tiap Baris</span>
+                  <span className="rounded-full bg-ivory-200 px-3 py-1">Wi-Fi Venue</span>
+                </div>
+              </div>
+            </article>
+          </ClipReveal>
+
+          <ClipReveal delay={0.1} className="lg:col-span-5">
+            <article className="surface-light-interactive flex h-full flex-col overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian-900 lg:aspect-[16/13]">
+                <LoadingImage
+                  key={activeWashroom.src}
+                  src={activeWashroom.src}
+                  alt={`${activeWashroom.label} Courtline Padel Bandung`}
+                  deferUntilVisible
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-obsidian-950/80 px-3.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-md">
+                  {activeWashroom.label}
+                </span>
+              </div>
+
+              <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
+                <div>
+                  <h3 className="font-display text-2xl font-bold tracking-tight text-ink">
+                    Hot Shower, Ruang Ganti &amp; Vanity
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+                    Habis main bisa langsung mandi air hangat, ganti baju di ruang ber-AC dengan
+                    panel kayu, lalu rapikan rambut pakai hair dryer di area vanity marmer sebelum
+                    lanjut makan atau kerja.
+                  </p>
+                </div>
+
+                <div className="mt-5 border-t border-obsidian-900/10 pt-4">
+                  <p className="mb-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-subtle">
+                    Pilih Foto Ruang ({washroomIdx + 1}/{washroomPhotos.length})
+                  </p>
+                  <div className="grid grid-cols-4 gap-2">
+                    {washroomPhotos.map((item, idx) => (
+                      <button
+                        key={item.src}
+                        type="button"
+                        onClick={() => setWashroomIdx(idx)}
+                        aria-label={`Tampilkan ${item.label}`}
+                        aria-pressed={idx === washroomIdx}
+                        className={`overflow-hidden rounded-lg border-2 transition-all ${
+                          idx === washroomIdx
+                            ? 'border-court-500 ring-2 ring-court-500/20'
+                            : 'border-transparent opacity-65 hover:opacity-100'
+                        }`}
+                      >
+                        <img
+                          src={item.src}
+                          alt=""
+                          loading="lazy"
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </ClipReveal>
+
+          <ClipReveal delay={0.05} className="lg:col-span-4">
+            <article className="surface-light-interactive group flex h-full flex-col overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian-900">
+                <LoadingImage
+                  src="/images/optimized/thumbs/saranamenjualmakanan.webp"
+                  alt="Area Café, makanan ringan, dan minuman dingin Courtline"
+                  deferUntilVisible
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-obsidian-950/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-md">
+                  Café &amp; Minuman
+                </span>
+              </div>
+              <div className="p-6">
+                <h3 className="font-display text-xl font-bold tracking-tight text-ink">
+                  Café, Snack &amp; Minuman
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  Tersedia minuman dingin, air mineral, dan makanan ringan di area café agar Anda
+                  tidak perlu keluar kompleks saat haus atau lapar di tengah sesi.
+                </p>
+              </div>
+            </article>
+          </ClipReveal>
+
+          <ClipReveal delay={0.1} className="lg:col-span-4">
+            <article className="surface-light-interactive group flex h-full flex-col overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian-900">
+                <LoadingImage
+                  src="/images/optimized/thumbs/showcase-poster.webp"
+                  alt="Meja resepsionis dan perlengkapan raket padel di Courtline"
+                  deferUntilVisible
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-obsidian-950/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-ivory-50 backdrop-blur-md">
+                  Resepsionis &amp; Sports Shop
+                </span>
+              </div>
+              <div className="p-6">
+                <h3 className="font-display text-xl font-bold tracking-tight text-ink">
+                  Resepsionis &amp; Sports Shop
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  Staf di meja depan membantu check-in jadwal AYO, arahan lapangan, serta kebutuhan
+                  perlengkapan main seperti raket dan bola di tempat.
+                </p>
+              </div>
+            </article>
+          </ClipReveal>
+
+          <ClipReveal delay={0.15} className="lg:col-span-4">
+            <article className="surface-light-interactive group flex h-full flex-col overflow-hidden">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian-900">
+                <LoadingImage
+                  key={outdoorTab}
+                  src={
+                    outdoorTab === 'musholla'
+                      ? '/images/optimized/thumbs/fasilitassholat.webp'
+                      : '/images/optimized/thumbs/halaman-belakang.webp'
+                  }
+                  alt={
+                    outdoorTab === 'musholla'
+                      ? 'Musholla bersih dan nyaman di dalam venue Courtline'
+                      : 'Halaman belakang outdoor Courtline untuk bersantai'
+                  }
+                  deferUntilVisible
+                  wrapperClassName="h-full w-full"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                />
+                <div className="absolute left-3 top-3 flex gap-1.5 rounded-full bg-obsidian-950/85 p-1 backdrop-blur-md">
+                  <button
+                    type="button"
+                    aria-pressed={outdoorTab === 'musholla'}
+                    onClick={() => setOutdoorTab('musholla')}
+                    className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                      outdoorTab === 'musholla'
+                        ? 'bg-court-500 text-white'
+                        : 'text-ivory-100/75 hover:text-white'
+                    }`}
+                  >
+                    Musholla
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={outdoorTab === 'outdoor'}
+                    onClick={() => setOutdoorTab('outdoor')}
+                    className={`rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                      outdoorTab === 'outdoor'
+                        ? 'bg-court-500 text-white'
+                        : 'text-ivory-100/75 hover:text-white'
+                    }`}
+                  >
+                    Area Outdoor
+                  </button>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="font-display text-xl font-bold tracking-tight text-ink">
+                  {outdoorTab === 'musholla' ? 'Musholla di Dalam Venue' : 'Teras & Halaman Belakang'}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {outdoorTab === 'musholla'
+                    ? 'Ruang sholat bersih dan tenang di dalam gedung sehingga Anda tetap bisa beribadah tepat waktu di sela jadwal main.'
+                    : 'Teras terbuka berumput hijau dengan meja dan kursi santai untuk ambil napas dan ngobrol santai antar set.'}
+                </p>
+              </div>
+            </article>
+          </ClipReveal>
         </div>
 
-        <ScrollReveal className="mt-14 text-center">
-          <BookingLink className="btn-primary">
-            Reserve Your Court
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
-          </BookingLink>
-        </ScrollReveal>
+        {/* Complete Verified Amenities Ledger */}
+        <div className="mt-16 rounded-2xl border border-obsidian-900/10 bg-ivory-50 p-7 shadow-card sm:p-10">
+          <div className="flex flex-col justify-between gap-3 border-b border-obsidian-900/10 pb-6 sm:flex-row sm:items-end">
+            <div>
+              <h3 className="font-display text-2xl font-bold tracking-tight text-ink">
+                Semua Amenitas yang Tersedia
+              </h3>
+              <p className="mt-1 text-sm text-ink-muted">
+                Sesuai daftar fasilitas resmi Courtline pada profil AYO Indonesia.
+              </p>
+            </div>
+            <span className="font-mono text-xs text-court-700">12 Fasilitas Terverifikasi</span>
+          </div>
+
+          <StaggerChildren
+            staggerDelay={0.035}
+            className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+          >
+            {verifiedAmenities.map((item) => {
+              const Icon = item.icon;
+              return (
+                <StaggerItem key={item.name} className="flex items-start gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-obsidian-900/10 bg-ivory-100 text-court-600">
+                    <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-bold text-ink">{item.name}</h4>
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{item.desc}</p>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerChildren>
+        </div>
       </div>
     </section>
   );

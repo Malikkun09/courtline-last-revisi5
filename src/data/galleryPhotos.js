@@ -1,93 +1,139 @@
 export const galleryPhotos = [
   {
-    src: '/images/fasilitas/sarana/courtline.jpg',
-    title: 'Courtline',
-    tag: 'Selamat Datang',
+    thumb: '/images/optimized/thumbs/courtline.webp',
+    src: '/images/optimized/full/courtline.webp',
+    title: 'Signage Utama Courtline',
+    tag: 'Venue',
+    category: 'lounge',
+    featured: true,
     description:
-      'Signage ikonik Courtline menyambut Anda sejak langkah pertama memasuki venue. Simbol dari padel indoor premium yang hadir untuk komunitas Cimahi dan sekitarnya.',
+      'Signage ikonik Courtline menyambut setiap pengunjung di hall utama — paduan arsitektur industrial rapi, panel kayu hangat, dan identitas padel modern di Cimahi Selatan.',
   },
   {
-    src: '/images/fasilitas/sarana/showcase-poster.jpg',
-    title: 'Area Resepsionis',
-    tag: 'Pintu Masuk',
-    description:
-      'Tim kami siap menyambut dan membantu kebutuhan booking, informasi lapangan, hingga arahan fasilitas. Pengalaman premium dimulai dari sini.',
-  },
-  {
-    src: '/images/fasilitas/sarana/lapanganpadelvibora.jpg',
+    thumb: '/images/optimized/thumbs/lapanganpadelvibora.webp',
+    src: '/images/optimized/full/lapanganpadelvibora.webp',
     title: 'Vibora Court',
     tag: 'Lapangan',
+    category: 'courts',
+    featured: true,
     description:
-      'Lapangan Vibora berstandar IPF-Certified dengan dinding kaca panoramik dan rumput sintetis premium. Ideal untuk pertandingan kompetitif maupun latihan intensif.',
+      'Lapangan Vibora berstandar IPF-Certified dengan dinding kaca panoramik dan pencahayaan indoor merata. Ideal untuk match kompetitif maupun latihan terfokus.',
   },
   {
-    src: '/images/fasilitas/sarana/lapanganpadelbandeja.jpg',
+    thumb: '/images/optimized/thumbs/lapanganpadelbandeja.webp',
+    src: '/images/optimized/full/lapanganpadelbandeja.webp',
     title: 'Bandeja Court',
     tag: 'Lapangan',
+    category: 'courts',
     description:
-      'Lapangan Bandeja menawarkan kualitas permainan setara dengan suasana modern dan nyaman. Pilihan tepat untuk sesi coaching maupun recreational play.',
+      'Lapangan Bandeja berdampingan langsung dengan tribun penonton bertingkat — nyaman untuk sesi coaching, sparring, hingga main bareng komunitas.',
   },
   {
-    src: '/images/fasilitas/sarana/indoor-padel-court-facility.jpg',
-    title: 'Venue Panoramik',
+    thumb: '/images/optimized/thumbs/indoor-padel-court-facility.webp',
+    src: '/images/optimized/full/indoor-padel-court-facility.webp',
+    title: 'Arena Indoor Panoramik',
     tag: 'Lapangan',
+    category: 'courts',
     description:
-      'Dua lapangan padel standar internasional dengan dinding kaca panoramik dan tribun penonton di sisinya. Setiap sudut dirancang untuk kenyamanan pemain dan penonton.',
+      'Dua lapangan padel panoramik indoor lengkap dengan koridor luas dan tribun bertingkat di sisinya, menghadirkan kenyamanan bagi pemain maupun penonton.',
   },
   {
-    src: '/images/fasilitas/sarana/tempatnonton-otherside.jpg',
-    title: 'Tribun Penonton',
+    thumb: '/images/optimized/thumbs/tempatnonton-otherside.webp',
+    src: '/images/optimized/full/tempatnonton-otherside.webp',
+    title: 'Tribun Penonton Bertingkat',
+    tag: 'Lounge & Café',
+    category: 'lounge',
+    description:
+      'Area tribun penonton bertingkat dengan meja kecil beraksen hijau khas Courtline dan stop kontak di setiap baris untuk menonton pertandingan dengan santai.',
+  },
+  {
+    thumb: '/images/optimized/thumbs/fasilitastoilet.webp',
+    src: '/images/optimized/full/fasilitastoilet.webp',
+    title: 'Area Toilet & Vanity Marmer',
+    tag: 'Kenyamanan',
+    category: 'comfort',
+    description:
+      'Interior kamar mandi bergaya butik dengan countertop marmer, dinding panel kayu, serta pencahayaan hangat yang bersih dan terawat.',
+  },
+  {
+    thumb: '/images/optimized/thumbs/lapangan-other-side.webp',
+    src: '/images/optimized/full/lapangan-other-side.webp',
+    title: 'Perspektif Bermain Bandeja',
     tag: 'Lapangan',
+    category: 'courts',
     description:
-      'Area tribun bertingkat yang nyaman, dirancang agar penonton dapat menikmati setiap aksi permainan dari sudut terbaik tanpa mengganggu jalannya pertandingan.',
+      'Permukaan lapangan padel terawat dengan kaca panoramik jernih dan jarak pandang lega di dalam hall indoor Courtline.',
   },
   {
-    src: '/images/fasilitas/sarana/saranamenjualmakanan.jpg',
-    title: 'Cafe',
-    tag: 'Fasilitas',
+    thumb: '/images/optimized/thumbs/tempatnonton.webp',
+    src: '/images/optimized/full/tempatnonton.webp',
+    title: 'Dek Lounge Kayu',
+    tag: 'Lounge & Café',
+    category: 'lounge',
     description:
-      'Isi ulang energi di area cafe kami. Tersedia berbagai pilihan makanan ringan dan minuman segar, tempat santai yang pas sebelum atau sesudah bermain.',
+      'Area duduk berlapis panel kayu slatted hangat — sudut tenang untuk beristirahat, mengobrol bersama partner, atau menunggu giliran sesi.',
   },
   {
-    src: '/images/fasilitas/sarana/halaman%20belakang.png',
-    title: 'Halaman Belakang',
-    tag: 'Area Outdoor',
+    thumb: '/images/optimized/thumbs/saranamenjualmakanan.webp',
+    src: '/images/optimized/full/saranamenjualmakanan.webp',
+    title: 'Area Café & Minuman',
+    tag: 'Lounge & Café',
+    category: 'lounge',
     description:
-      'Area outdoor yang cozy dengan meja santai, kursi, dan tanaman hijau. Ukurannya tidak terlalu luas, tapi cukup nyaman untuk bersantai sebentar, ngobrol bareng tim, atau menunggu giliran main.',
+      'Tersedia berbagai minuman dingin, air mineral, dan makanan ringan untuk mengisi ulang energi sebelum maupun sesudah bermain.',
   },
   {
-    src: '/images/fasilitas/toilet/fasilitastoilet.jpg',
-    title: 'Toilet Premium',
+    thumb: '/images/optimized/thumbs/showcase-poster.webp',
+    src: '/images/optimized/full/showcase-poster.webp',
+    title: 'Resepsionis & Sports Shop',
+    tag: 'Lounge & Café',
+    category: 'lounge',
+    description:
+      'Meja resepsionis siap membantu proses check-in booking AYO, informasi venue, serta kebutuhan perlengkapan bermain padel.',
+  },
+  {
+    thumb: '/images/optimized/thumbs/halaman-belakang.webp',
+    src: '/images/optimized/full/halaman-belakang.webp',
+    title: 'Halaman Belakang Outdoor',
+    tag: 'Lounge & Café',
+    category: 'lounge',
+    description:
+      'Area terbuka hijau di bagian belakang venue dengan meja dan kursi santai untuk menghirup udara segar di sela permainan.',
+  },
+  {
+    thumb: '/images/optimized/thumbs/showerroom.webp',
+    src: '/images/optimized/full/showerroom.webp',
+    title: 'Hot Shower Room',
     tag: 'Kenyamanan',
+    category: 'comfort',
     description:
-      'Fasilitas toilet mewah dengan countertop marmer, panel kayu, dan pencahayaan artistik. Kebersihan dan kenyamanan setara hotel bintang lima.',
+      'Ruang bilas dengan fasilitas hot shower untuk membantu tubuh pulih dan kembali segar setelah sesi padel yang intens.',
   },
   {
-    src: '/images/fasilitas/toilet/showerroom.jpg',
-    title: 'Shower Room',
+    thumb: '/images/optimized/thumbs/tempatsantaiditoilet.webp',
+    src: '/images/optimized/full/tempatsantaiditoilet.webp',
+    title: 'Ruang Ganti Ber-AC',
     tag: 'Kenyamanan',
+    category: 'comfort',
     description:
-      'Kamar mandi premium dengan shower berkualitas tinggi. Bersihkan diri dan pulihkan energi dengan nyaman setelah sesi bermain yang intens.',
+      'Ruang ganti sejuk ber-AC dengan bangku empuk dan panel kayu hangat untuk persiapan bermain yang lebih nyaman.',
   },
   {
-    src: '/images/fasilitas/toilet/tempatsantaiditoilet.jpg',
-    title: 'Ruang Ganti',
+    thumb: '/images/optimized/thumbs/tempatuntuk.webp',
+    src: '/images/optimized/full/tempatuntuk.webp',
+    title: 'Vanity & Hair Dryer',
     tag: 'Kenyamanan',
+    category: 'comfort',
     description:
-      'Ruang ganti ber-AC dengan bangku empuk dan dinding kayu slatted. Nyaman untuk persiapan sebelum bermain maupun berganti pakaian setelahnya.',
+      'Area wastafel dengan cermin backlit dan hair dryer tersedia agar Anda siap melanjutkan aktivitas setelah dari Courtline.',
   },
   {
-    src: '/images/fasilitas/toilet/tempatuntuk.jpg',
-    title: 'Area Vanity',
-    tag: 'Kenyamanan',
-    description:
-      'Area wastafel premium dengan countertop marmer, cermin LED, dan hair dryer tersedia. Tampil rapi dan segar setelah bermain.',
-  },
-  {
-    src: '/images/fasilitas/sarana/fasilitassholat.jpg',
+    thumb: '/images/optimized/thumbs/fasilitassholat.webp',
+    src: '/images/optimized/full/fasilitassholat.webp',
     title: 'Musholla',
-    tag: 'Fasilitas',
+    tag: 'Kenyamanan',
+    category: 'comfort',
     description:
-      'Ruang sholat yang bersih, tenang, dan nyaman tersedia untuk pemain dan pengunjung yang ingin beribadah selama berada di Courtline.',
+      'Musholla bersih dan tenang tersedia di dalam venue untuk mendukung kenyamanan beribadah para pemain dan pengunjung.',
   },
 ];

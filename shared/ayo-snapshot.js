@@ -1,9 +1,10 @@
 /**
- * Snapshot data dari https://ayo.co.id/v/courtline
- * Perbarui manual saat ada perubahan di platform AYO.
+ * Snapshot data terverifikasi dari https://ayo.co.id/v/courtline
+ * Perbarui saat ada sinkronisasi terbaru dari platform resmi AYO Indonesia.
  * Terakhir disinkronkan: 23 Juni 2026
  */
 export const AYO_SOURCE_URL = 'https://ayo.co.id/v/courtline';
+export const AYO_SNAPSHOT_UPDATED_AT = '2026-06-23';
 
 export const AYO_VENUE_STATS = {
   rating: 5.0,
@@ -15,11 +16,15 @@ export const AYO_VENUE_STATS = {
 };
 
 export const AYO_DESCRIPTION_ID =
-  '2 lapangan IPF-Certified Panoramic dengan area komunal yang luas dan mewah, dirancang untuk kenyamanan dan estetika.';
+  '2 lapangan padel panoramik berstandar IPF-Certified dengan area komunal yang luas dan berkelas, dirancang untuk kenyamanan bermain sekaligus bersosialisasi.';
 
+/**
+ * @deprecated Jangan tampilkan harga statis di UI karena tarif di AYO bersifat dinamis
+ * sesuai hari & jam bermain. Arahkan pengunjung langsung ke AYO Indonesia.
+ */
 export const AYO_STARTING_PRICE_IDR = 95000;
 
-/** Ulasan yang ditampilkan di halaman venue AYO (urutan terbaru dulu) */
+/** Ulasan asli yang ditampilkan di halaman venue AYO Indonesia (urutan terbaru dulu) */
 export const AYO_REVIEWS = [
   {
     source: 'ayo',

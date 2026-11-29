@@ -1,101 +1,147 @@
 import { Link } from 'react-router-dom';
-import LoadingImage from '../ui/LoadingImage';
+import { ArrowUpRight, Link2, MapPin, MessageCircle } from 'lucide-react';
+import { InstagramIcon } from '../ui/BrandIcons';
+import CourtlineLogo from '../ui/CourtlineLogo';
 import BookingLink from '../ui/BookingLink';
-
-const footerLinks = [
-  {
-    title: 'Navigation',
-    links: [
-      { label: 'Home', href: '/#hero' },
-      { label: 'About', href: '/#about' },
-      { label: 'Facilities', href: '/#facilities' },
-      { label: 'Pricing', href: '/#pricing' },
-    ],
-  },
-  {
-    title: 'More',
-    links: [
-      { label: 'Gallery', href: '/#gallery' },
-      { label: 'Reviews', href: '/#reviews' },
-      { label: 'Rules', href: '/#rules' },
-      { label: 'Contact', href: '/#contact' },
-    ],
-  },
-];
+import {
+  INSTAGRAM_URL,
+  LINKTREE_URL,
+  MAPS_URL,
+  NAV_ITEMS,
+  VENUE,
+  getWhatsAppUrl,
+} from '../../config/site';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-950">
-      <div className="container-court py-16">
-        <div className="grid gap-10 lg:grid-cols-3">
-          <div className="lg:col-span-1">
+    <footer className="border-t border-white/10 bg-obsidian-950 pb-24 text-ivory-50 lg:pb-12">
+      <div className="container-court pt-16 sm:pt-20">
+        <div className="grid gap-12 lg:grid-cols-12">
+          {/* Brand Column */}
+          <div className="lg:col-span-5">
             <Link
               to="/"
-              aria-label="Kembali ke beranda Courtline"
-              className="group inline-block transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-court-500 focus-visible:ring-offset-2"
+              aria-label="Kembali ke beranda Courtline Padel Bandung"
+              className="inline-block"
             >
-              <LoadingImage
-                src="/images/courtline-transparan.png"
-                alt="Courtline"
-                loading="eager"
-                bare
-                className="h-10 w-auto transition-transform duration-200 group-active:scale-95"
-              />
+              <CourtlineLogo variant="on-dark" className="h-9 w-auto" showSubtitle />
             </Link>
-            <p className="mt-4 max-w-xs text-sm text-gray-600 dark:text-gray-400">
-              Premium indoor padel experience in Cimahi. Play, compete, and connect in a modern sporting environment.
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-ivory-100/65">
+              Destinasi padel indoor panoramik berstandar IPF di Cimahi Selatan, Bandung Raya.
+              Ruang untuk bermain, terhubung, dan menikmati gaya hidup olahraga modern.
             </p>
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
               <a
-                href="https://instagram.com/courtline.bdg"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-gray-700 transition-colors hover:bg-court-100 hover:text-court-700 dark:bg-gray-800 dark:text-gray-400"
-                aria-label="Instagram"
+                aria-label="Instagram resmi Courtline"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-xs font-medium text-ivory-100 transition-colors hover:border-court-400 hover:text-court-400"
               >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 1.2.1 2 .3 2.5.5.7.3 1.2.7 1.7 1.2s.9 1 1.2 1.7c.2.5.4 1.3.5 2.5.1 1.3.1 1.7.1 4.9s0 3.6-.1 4.9c-.1 1.2-.3 2-.5 2.5-.3.7-.7 1.2-1.2 1.7s-1 .9-1.7 1.2c-.5.2-1.3.4-2.5.5-1.3.1-1.7.1-4.9.1s-3.6 0-4.9-.1c-1.2-.1-2-.3-2.5-.5-.7-.3-1.2-.7-1.7-1.2s-.9-1-1.2-1.7c-.2-.5-.4-1.3-.5-2.5-.1-1.3-.1-1.7-.1-4.9s0-3.6.1-4.9c.1-1.2.3-2 .5-2.5.3-.7.7-1.2 1.2-1.7s1-.9 1.7-1.2c.5-.2 1.3-.4 2.5-.5 1.3-.1 1.7-.1 4.9-.1zM12 0C8.7 0 8.3 0 7.1.1 5.8.1 4.9.3 4.1.6 3.3.9 2.6 1.3 1.9 2 .7 3.2.1 4.2 0 7.1 0 8.3 0 8.7 0 12s0 3.7.1 4.9c.1 1.3.3 2.2.6 3 .3.8.7 1.5 1.4 2.2.7.7 1.4 1.1 2.2 1.4.8.3 1.7.5 3 .6 1.2.1 1.6.1 4.9.1s3.7 0 4.9-.1c1.3-.1 2.2-.3 3-.6.8-.3 1.5-.7 2.2-1.4.7-.7 1.1-1.4 1.4-2.2.3-.8.5-1.7.6-3 .1-1.2.1-1.6.1-4.9s0-3.7-.1-4.9c-.1-1.3-.3-2.2-.6-3-.3-.8-.7-1.5-1.4-2.2-.7-.7-1.4-1.1-2.2-1.4-.8-.3-1.7-.5-3-.6C15.7 0 15.3 0 12 0zm0 5.8a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.8a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg>
+                <InstagramIcon className="h-4 w-4" />
+                <span>{VENUE.handle}</span>
               </a>
               <a
-                href="https://wa.me/6281223527750"
+                href={getWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-200 text-gray-700 transition-colors hover:bg-green-100 hover:text-green-700 dark:bg-gray-800 dark:text-gray-400"
-                aria-label="WhatsApp"
+                aria-label="WhatsApp resmi Courtline"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-xs font-medium text-ivory-100 transition-colors hover:border-court-400 hover:text-court-400"
               >
-                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17.5 14.3c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.2-.6l.5-.6c.1-.1.2-.3.3-.5.1-.2.1-.4 0-.5-.1-.1-.7-1.7-.9-2.3-.3-.6-.5-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.3 3.6 5.6 5 .7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4s-.2-.3-.5-.5zM12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm6.9 17.1c-.4 1.1-1.3 2-2.4 2.3-3.2.9-8.8.6-11.7-2.3-2.8-2.8-3.1-7.4-2.3-11.7.3-1.1 1.2-2 2.3-2.4 1.1-.4 2.3-.2 3.2.6.6.5.9 1.3.8 2.1-.1.8-.6 1.5-1.3 1.9-.1.1-.2.2-.2.3.1.4.6 1.6 1.3 2.3.7.7 1.9 1.2 2.3 1.3h.3c.1 0 .2-.1.2-.2.4-.7 1.1-1.2 1.9-1.3.8-.1 1.6.2 2.1.8.8.9 1 2.1.6 3.2z"/></svg>
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href={LINKTREE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Linktree resmi Courtline"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-xs font-medium text-ivory-100 transition-colors hover:border-court-400 hover:text-court-400"
+              >
+                <Link2 className="h-4 w-4" aria-hidden="true" />
+                <span>Linktree</span>
               </a>
             </div>
           </div>
 
-          {footerLinks.map((group) => (
-            <div key={group.title}>
-              <h3 className="mb-4 font-display text-sm font-semibold uppercase tracking-wider text-gray-500">
-                {group.title}
-              </h3>
-              <ul className="space-y-2">
-                {group.links.map((link) => (
-                  <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="text-sm text-gray-600 transition-colors hover:text-court-600 dark:text-gray-400 dark:hover:text-court-400"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          {/* Navigation Links */}
+          <div className="sm:col-span-1 lg:col-span-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-court-400">
+              Eksplorasi
+            </h3>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 lg:grid-cols-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    className="text-sm text-ivory-100/70 transition-colors hover:text-ivory-50"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="/#rules"
+                  className="text-sm text-ivory-100/70 transition-colors hover:text-ivory-50"
+                >
+                  Aturan Bermain
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/#reviews"
+                  className="text-sm text-ivory-100/70 transition-colors hover:text-ivory-50"
+                >
+                  Ulasan Pemain
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Location & Booking Column */}
+          <div className="lg:col-span-4">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-court-400">
+              Lokasi &amp; Reservasi
+            </h3>
+            <p className="mt-4 text-sm leading-relaxed text-ivory-100/70">
+              {VENUE.address.building}, {VENUE.address.street}, {VENUE.address.district},{' '}
+              {VENUE.address.city}, {VENUE.address.region} {VENUE.address.postalCode}
+            </p>
+            <p className="mt-3 font-mono text-xs text-ivory-100/55">
+              {VENUE.hours.days} · {VENUE.hours.time}
+            </p>
+            <p className="mt-1 font-mono text-xs text-ivory-100/75">{VENUE.phoneDisplay}</p>
+
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <BookingLink source="footer" className="btn-primary px-6 py-3 text-xs">
+                <span>Booking via AYO</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </BookingLink>
+              <a
+                href={MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-light px-5 py-3 text-xs"
+              >
+                <MapPin className="h-3.5 w-3.5 text-court-400" aria-hidden="true" />
+                <span>Google Maps</span>
+              </a>
             </div>
-          ))}
+          </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-gray-200 pt-8 dark:border-gray-800 sm:flex-row">
-          <p className="text-sm text-gray-500">
-            &copy; {new Date().getFullYear()} Courtline. All rights reserved.
-          </p>
-          <div className="flex items-center gap-4">
-            <BookingLink className="btn-primary text-sm">
-              Book a Court
-            </BookingLink>
+        {/* Bottom Legal & Utility Row */}
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-xs text-ivory-100/45 sm:flex-row">
+          <p>&copy; {new Date().getFullYear()} Courtline Padel Bandung. Hak cipta dilindungi.</p>
+          <div className="flex items-center gap-5">
+            <span>Cimahi Selatan · Jawa Barat</span>
+            <Link
+              to="/admin"
+              className="font-mono text-[11px] text-ivory-100/35 transition-colors hover:text-court-400"
+            >
+              Kelola Info
+            </Link>
           </div>
         </div>
       </div>

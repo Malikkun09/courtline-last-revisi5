@@ -2,13 +2,16 @@ import { useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import HeroSection from '../components/sections/HeroSection';
 import AboutSection from '../components/sections/AboutSection';
-import FacilitiesSection from '../components/sections/FacilitiesSection';
 import CourtsSection from '../components/sections/CourtsSection';
-import PricingSection from '../components/sections/PricingSection';
+import FacilitiesSection from '../components/sections/FacilitiesSection';
+import ExperienceSection from '../components/sections/ExperienceSection';
+import BookingSection from '../components/sections/BookingSection';
+import UpdatesCommunitySection from '../components/sections/UpdatesCommunitySection';
 import GallerySection from '../components/sections/GallerySection';
-import ReviewsSection from '../components/sections/ReviewsSection';
 import RulesSection from '../components/sections/RulesSection';
+import ReviewsSection from '../components/sections/ReviewsSection';
 import ContactSection from '../components/sections/ContactSection';
+import MobileActionBar from '../components/layout/MobileActionBar';
 import {
   clearHashFromUrl,
   ensureHomeScroll,
@@ -32,7 +35,6 @@ export default function HomePage() {
       return undefined;
     }
 
-    // Hash scroll only for in-app navigation (nav links), not browser refresh.
     if (navigationType === 'POP') {
       clearHashFromUrl();
       scrollToHome();
@@ -45,22 +47,27 @@ export default function HomePage() {
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       }
-    }, 120);
+    }, 100);
 
     return () => window.clearTimeout(timer);
   }, [location.hash, location.pathname, navigationType]);
 
   return (
-    <main>
-      <HeroSection />
-      <AboutSection />
-      <FacilitiesSection />
-      <CourtsSection />
-      <PricingSection />
-      <GallerySection />
-      <RulesSection />
-      <ReviewsSection />
-      <ContactSection />
-    </main>
+    <>
+      <main id="main-content">
+        <HeroSection />
+        <AboutSection />
+        <CourtsSection />
+        <FacilitiesSection />
+        <ExperienceSection />
+        <BookingSection />
+        <UpdatesCommunitySection />
+        <GallerySection />
+        <RulesSection />
+        <ReviewsSection />
+        <ContactSection />
+      </main>
+      <MobileActionBar />
+    </>
   );
 }

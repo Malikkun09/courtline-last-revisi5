@@ -1,88 +1,99 @@
-import { useState, useEffect, useCallback } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { Routes, Route, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import LoadingScreen from './components/animations/LoadingScreen';
+import SmoothScrollProvider from './components/motion/SmoothScrollProvider';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HomePage from './pages/HomePage';
 import { AppReadyProvider } from './context/AppReadyContext';
-import { preloadAppAssets } from './utils/preloadAssets';
-import { ensureHomeScroll, resetScrollOnReload } from './utils/scrollHome';
+import { preloadCriticalAssets } from './utils/preloadAssets';
+import { resetScrollOnReload } from './utils/scrollHome';
+
+const AdminUpdatesPage = lazy(() => import('./pages/AdminUpdatesPage'));
 
 export default function App() {
-  const [showLoading, setShowLoading] = useState(true);
-  const [isAppReady, setIsAppReady] = useState(false);
-  const [loadProgress, setLoadProgress] = useState(0);
-  const [assetsReady, setAssetsReady] = useState(false);
-  const [failedCount, setFailedCount] = useState(0);
+  const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  const [showCurtain, setShowCurtain] = useState(!isAdminRoute);
+  const [isAppReady, setIsAppReady] = useState(isAdminRoute);
+  const [loadProgress, setLoadProgress] = useState(isAdminRoute ? 100 : 15);
 
   useEffect(() => {
     resetScrollOnReload();
   }, []);
 
+  // Update document title on client-side route transitions (WCAG 2.4.2)
   useEffect(() => {
-    let cancelled = false;
+    document.title = isAdminRoute
+      ? 'Panel Kelola Konten — Courtline Padel Bandung'
+      : 'Courtline Padel Bandung — Lapangan Padel Indoor Panoramik di Cimahi';
+  }, [isAdminRoute]);
 
-    preloadAppAssets((progress) => {
+  useEffect(() => {
+    if (isAdminRoute) {
+      setShowCurtain(false);
+      setIsAppReady(true);
+      return undefined;
+    }
+
+    let cancelled = false;
+    preloadCriticalAssets((progress) => {
       if (!cancelled) setLoadProgress(progress);
-    }).then(({ failed }) => {
-      if (cancelled) return;
-      setFailedCount(failed.length);
-      setAssetsReady(true);
+    }).then(() => {
+      if (!cancelled) {
+        setLoadProgress(100);
+        setIsAppReady(true);
+      }
     });
 
     return () => {
       cancelled = true;
     };
+  }, [isAdminRoute]);
+
+  const handleCurtainComplete = useCallback(() => {
+    setShowCurtain(false);
+    setIsAppReady(true);
   }, []);
-
-  const handleLoadingComplete = useCallback(() => {
-    setShowLoading(false);
-
-    requestAnimationFrame(() => {
-      ensureHomeScroll();
-      requestAnimationFrame(() => {
-        ensureHomeScroll();
-        window.setTimeout(ensureHomeScroll, 120);
-      });
-    });
-  }, []);
-
-  useEffect(() => {
-    if (showLoading) {
-      setIsAppReady(false);
-      return undefined;
-    }
-
-    const frame = requestAnimationFrame(() => {
-      setIsAppReady(true);
-    });
-
-    return () => {
-      cancelAnimationFrame(frame);
-      setIsAppReady(false);
-    };
-  }, [showLoading]);
 
   return (
-    <AppReadyProvider ready={isAppReady}>
-      {showLoading && (
-        <LoadingScreen
-          progress={loadProgress}
-          ready={assetsReady}
-          failedCount={failedCount}
-          onComplete={handleLoadingComplete}
-        />
-      )}
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider disabled={isAdminRoute}>
+        <AppReadyProvider ready={isAppReady}>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[400] focus:rounded-full focus:bg-court-500 focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+          >
+            Lewati ke konten utama
+          </a>
 
-      {!showLoading && (
-        <div className="animate-fade-in">
-          <Navbar />
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-          </Routes>
-          <Footer />
-        </div>
-      )}
-    </AppReadyProvider>
+          <LoadingScreen
+            visible={showCurtain}
+            progress={loadProgress}
+            onComplete={handleCurtainComplete}
+          />
+
+          <div className="min-h-screen">
+            <Navbar />
+            <Suspense
+              fallback={
+                <div className="flex min-h-[60vh] items-center justify-center bg-ivory-100 pt-24 text-sm text-ink-muted">
+                  Memuat halaman...
+                </div>
+              }
+            >
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/admin" element={<AdminUpdatesPage />} />
+                <Route path="*" element={<HomePage />} />
+              </Routes>
+            </Suspense>
+            <Footer />
+          </div>
+        </AppReadyProvider>
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 }

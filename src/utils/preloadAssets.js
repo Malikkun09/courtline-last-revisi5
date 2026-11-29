@@ -1,22 +1,7 @@
-import { galleryPhotos } from '../data/galleryPhotos';
+const CRITICAL_TIMEOUT_MS = 1400;
+const MIN_CURTAIN_MS = 380;
 
-const ASSET_TIMEOUT_MS = 8000;
-const VIDEO_TIMEOUT_MS = 15000;
-const MIN_LOADING_MS = 700;
-
-const IMAGE_ASSETS = [
-  ...new Set([
-    ...galleryPhotos.map((photo) => photo.src),
-    '/images/courtline.jpeg',
-    '/images/courtline-transparan.png',
-    '/images/fasilitas/sarana/courtlineplayingrules.jpg',
-    '/images/fasilitas/sarana/aturanmerokok.png',
-    '/images/fasilitas/sarana/hero-poster.jpg',
-    '/favicon.svg',
-  ]),
-];
-
-const VIDEO_ASSETS = ['/videos/halaman-utama.mp4', '/videos/foto-per-foto.mp4'];
+const CRITICAL_IMAGES = ['/images/optimized/full/hero-poster.webp'];
 
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -30,126 +15,48 @@ function withTimeout(promise, ms) {
 function preloadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
-    const finish = (ok) => resolve({ type: 'image', src, ok });
-
-    img.onload = () => finish(true);
-    img.onerror = () => finish(false);
+    img.onload = () => resolve({ ok: true, src });
+    img.onerror = () => resolve({ ok: false, src });
     img.src = src;
-  });
-}
-
-function preloadVideo(src) {
-  return new Promise((resolve) => {
-    const video = document.createElement('video');
-    let settled = false;
-
-    const finish = (ok) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timeout);
-      video.pause();
-      try {
-        video.currentTime = 0;
-      } catch {
-        /* ignore */
-      }
-      video.removeAttribute('src');
-      video.load();
-      resolve({ type: 'video', src, ok });
-    };
-
-    const timeout = setTimeout(() => finish(false), VIDEO_TIMEOUT_MS);
-
-    video.preload = 'auto';
-    video.muted = true;
-    video.defaultMuted = true;
-    video.playsInline = true;
-    video.autoplay = false;
-
-    const onReady = () => finish(true);
-
-    video.addEventListener('canplaythrough', onReady, { once: true });
-    video.addEventListener(
-      'loadeddata',
-      () => {
-        if (video.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) onReady();
-      },
-      { once: true },
-    );
-    video.onerror = () => finish(false);
-
-    video.src = src;
-    video.load();
   });
 }
 
 function preloadFonts() {
   if (typeof document === 'undefined' || !document.fonts) {
-    return Promise.resolve({ type: 'font', src: 'google-fonts', ok: true });
+    return Promise.resolve({ ok: true });
   }
-
-  return withTimeout(
-    document.fonts.ready.then(() => ({ type: 'font', src: 'google-fonts', ok: true })),
-    4000,
-  ).then((result) => {
-    if (result?.timedOut) {
-      return { type: 'font', src: 'google-fonts', ok: false };
-    }
-    return result;
-  });
+  return withTimeout(document.fonts.ready.then(() => ({ ok: true })), CRITICAL_TIMEOUT_MS);
 }
 
 /**
- * Preload critical images, videos, icons, and fonts before showing the app.
- * Always resolves — failed assets are reported but do not block the UI.
- *
- * @param {(progress: number) => void} [onProgress] 0–100
- * @returns {Promise<{ failed: string[], total: number, loaded: number }>}
+ * Lightweight critical-path preloader: only warms above-the-fold hero poster & fonts
+ * so offscreen media & videos lazy-load naturally without hurting LCP or mobile data.
  */
-export async function preloadAppAssets(onProgress) {
+export async function preloadCriticalAssets(onProgress) {
   const tasks = [
-    ...IMAGE_ASSETS.map((src) => () => withTimeout(preloadImage(src), ASSET_TIMEOUT_MS)),
-    ...VIDEO_ASSETS.map((src) => () => preloadVideo(src)),
+    ...CRITICAL_IMAGES.map((src) => () => withTimeout(preloadImage(src), CRITICAL_TIMEOUT_MS)),
     () => preloadFonts(),
   ];
 
-  const total = tasks.length;
-  let loaded = 0;
-  const failed = [];
   const startedAt = Date.now();
-
-  const report = () => {
-    const pct = total === 0 ? 100 : Math.round((loaded / total) * 100);
-    onProgress?.(Math.min(pct, 99));
-  };
-
-  report();
+  let completed = 0;
+  onProgress?.(20);
 
   await Promise.all(
     tasks.map(async (run) => {
-      const result = await run();
-      if (result?.timedOut) {
-        failed.push('timeout');
-      } else if (result && result.ok === false) {
-        failed.push(result.src);
-      }
-      loaded += 1;
-      report();
+      await run();
+      completed += 1;
+      const pct = Math.min(95, Math.round(20 + (completed / tasks.length) * 75));
+      onProgress?.(pct);
     }),
   );
 
   const elapsed = Date.now() - startedAt;
-  if (elapsed < MIN_LOADING_MS) {
-    await new Promise((r) => setTimeout(r, MIN_LOADING_MS - elapsed));
+  if (elapsed < MIN_CURTAIN_MS) {
+    await new Promise((r) => setTimeout(r, MIN_CURTAIN_MS - elapsed));
   }
 
   onProgress?.(100);
-
-  return {
-    failed: failed.filter(Boolean),
-    total,
-    loaded,
-  };
 }
 
-export { IMAGE_ASSETS, VIDEO_ASSETS, MIN_LOADING_MS };
+export { preloadCriticalAssets as preloadAppAssets };

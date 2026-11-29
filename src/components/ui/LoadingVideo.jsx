@@ -37,14 +37,12 @@ const LoadingVideo = forwardRef(function LoadingVideo(
 
   return (
     <div className={`relative overflow-hidden bg-slate-950 ${wrapperClassName}`}>
-      {poster && (
+      {poster && status !== 'ready' && (
         <img
           src={poster}
           alt=""
           aria-hidden="true"
-          className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${posterClassName} ${
-            status === 'ready' ? 'opacity-0' : 'opacity-100'
-          }`}
+          className={`absolute inset-0 z-0 h-full w-full object-cover transition-opacity duration-500 ${posterClassName}`}
           decoding="async"
         />
       )}

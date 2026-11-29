@@ -1,303 +1,246 @@
-import { useRef, useEffect, useState } from 'react';
-import { motion } from 'motion/react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Pagination, A11y, EffectCreative, Autoplay } from 'swiper/modules';
+import { useState, useMemo, useRef, useEffect } from 'react';
+import { Expand, Images, ChevronDown } from 'lucide-react';
 import ScrollReveal from '../animations/ScrollReveal';
+import MaskedHeading from '../motion/MaskedHeading';
 import GalleryModal from '../gallery/GalleryModal';
-import { galleryPhotos } from '../../data/galleryPhotos';
-import { useSafeAutoplayVideo } from '../../hooks/useSafeAutoplayVideo';
 import LoadingImage from '../ui/LoadingImage';
-import LoadingVideo from '../ui/LoadingVideo';
-import BookingLink from '../ui/BookingLink';
+import { galleryPhotos } from '../../data/galleryPhotos';
 
-import 'swiper/css';
-import 'swiper/css/pagination';
-import 'swiper/css/effect-creative';
+const GALLERY_FILTERS = [
+  { id: 'all', label: 'Semua Foto' },
+  { id: 'courts', label: 'Lapangan' },
+  { id: 'lounge', label: 'Lounge & Café' },
+  { id: 'comfort', label: 'Kenyamanan' },
+];
 
-function GallerySlideCard({ photo, index, isActive, onImageClick }) {
-  const textOnLeft = index % 2 === 0;
+const INITIAL_ALL_COUNT = 5;
 
-  const textPanel = (
-    <motion.div
-      key={`text-${index}-${isActive}`}
-      initial={{ opacity: 0, x: textOnLeft ? -48 : 48 }}
-      animate={isActive ? { opacity: 1, x: 0 } : { opacity: 0.4, x: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="flex flex-col justify-center px-6 py-8 sm:px-8 lg:px-10 lg:py-12"
-    >
-      <span className="mb-3 inline-flex w-fit rounded-full bg-court-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-court-700 dark:bg-court-900/50 dark:text-court-400">
-        {photo.tag}
-      </span>
-      <h3 className="font-display text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-        {photo.title}
-      </h3>
-      <p className="mt-4 text-sm leading-relaxed text-gray-600 dark:text-gray-400 sm:text-base lg:text-lg">
-        {photo.description}
-      </p>
-      <p className="mt-6 text-xs font-medium text-gray-400 dark:text-gray-500">
-        {String(index + 1).padStart(2, '0')} / {String(galleryPhotos.length).padStart(2, '0')}
-      </p>
-    </motion.div>
-  );
+/**
+ * Viewport-gated lazy gallery card:
+ * 1. Only mounts/downloads the WebP thumbnail once scrolled within 200px of viewport.
+ * 2. Smooth 60fps GPU-only entrance (transform + opacity) triggered once in view & loaded.
+ */
+function LazyGalleryCard({ photo, index, spanClass, aspectClass, onOpen }) {
+  const cardRef = useRef(null);
+  const [inView, setInView] = useState(false);
 
-  const imagePanel = (
-    <motion.div
-      key={`img-${index}-${isActive}`}
-      initial={{ opacity: 0, x: textOnLeft ? 48 : -48 }}
-      animate={isActive ? { opacity: 1, x: 0 } : { opacity: 0.6, x: 0 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.06 }}
-      className="relative overflow-hidden lg:min-h-[420px]"
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return undefined;
+    }
+
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setInView(true);
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '80px 0px', threshold: 0.05 },
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const delayMs = Math.min((index % 3) * 75, 180);
+
+  return (
+    <figure
+      ref={cardRef}
+      style={{
+        transitionDelay: `${delayMs}ms`,
+        contain: 'layout paint',
+      }}
+      className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-obsidian-950 transition-[opacity,transform] duration-700 ease-out motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${spanClass} ${
+        inView ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'
+      }`}
     >
       <button
         type="button"
-        onClick={() => onImageClick?.(index)}
-        className="group/img relative block h-56 w-full cursor-zoom-in sm:h-72 lg:absolute lg:inset-0 lg:h-full"
-        aria-label={`Buka foto ${photo.title} dalam layar penuh`}
+        onClick={() => onOpen(photo.src)}
+        className={`relative block w-full cursor-zoom-in text-left ${aspectClass}`}
+        aria-label={`Lihat foto ${photo.title} dalam layar penuh`}
       >
         <LoadingImage
-          src={photo.src}
-          alt={photo.title}
+          src={photo.thumb || photo.src}
+          alt={`${photo.title} di Courtline Padel Bandung`}
+          deferUntilVisible
+          rootMargin="200px 0px"
+          showLoadingBadge
           wrapperClassName="h-full w-full"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover/img:scale-[1.03]"
+          skeletonClassName="on-dark"
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
         />
-        <div className="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/40 via-transparent to-transparent pb-3 opacity-0 transition-opacity duration-300 group-hover/img:opacity-100">
-          <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
-            Klik untuk perbesar
-          </span>
-        </div>
-      </button>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent lg:bg-gradient-to-r lg:from-black/10 lg:via-transparent lg:to-transparent" />
-    </motion.div>
-  );
 
-  return (
-    <div className="gallery-slide-card overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-xl shadow-gray-200/60 dark:border-gray-800 dark:bg-gray-900 dark:shadow-gray-950/50">
-      <div className={`grid min-h-0 lg:grid-cols-2 lg:min-h-[420px] ${textOnLeft ? '' : ''}`}>
-        {textOnLeft ? (
-          <>
-            {textPanel}
-            {imagePanel}
-          </>
-        ) : (
-          <>
-            {imagePanel}
-            {textPanel}
-          </>
-        )}
-      </div>
-    </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian-950/85 via-obsidian-950/15 to-transparent opacity-85 transition-opacity duration-300 group-hover:opacity-100" />
+
+        <span className="pointer-events-none absolute right-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-obsidian-950/75 text-ivory-50 opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100">
+          <Expand className="h-4 w-4" aria-hidden="true" />
+        </span>
+
+        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-4 sm:p-5">
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-court-400">
+            {photo.tag}
+          </span>
+          <p className="mt-0.5 font-display text-base font-bold text-ivory-50 sm:text-lg">
+            {photo.title}
+          </p>
+        </figcaption>
+      </button>
+    </figure>
   );
 }
 
 export default function GallerySection() {
-  const videoRef = useRef(null);
-  const motionVideoWrapRef = useRef(null);
-  const [swiperInstance, setSwiperInstance] = useState(null);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [showAll, setShowAll] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalIndex, setModalIndex] = useState(0);
-  const [motionVideoInView, setMotionVideoInView] = useState(false);
 
-  useSafeAutoplayVideo(videoRef, {
-    enabled: motionVideoInView,
-    loop: true,
-  });
+  const filteredPhotos = useMemo(() => {
+    if (activeCategory === 'all') return galleryPhotos;
+    return galleryPhotos.filter((photo) => photo.category === activeCategory);
+  }, [activeCategory]);
 
-  useEffect(() => {
-    const target = motionVideoWrapRef.current;
-    if (!target) return undefined;
+  const displayedPhotos = useMemo(() => {
+    if (activeCategory !== 'all' || showAll) return filteredPhotos;
+    return filteredPhotos.slice(0, INITIAL_ALL_COUNT);
+  }, [activeCategory, showAll, filteredPhotos]);
 
-    const observer = new IntersectionObserver(
-      ([entry]) => setMotionVideoInView(entry.isIntersecting),
-      { threshold: 0.2, rootMargin: '0px' },
-    );
+  const remainingCount = filteredPhotos.length - displayedPhotos.length;
 
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, []);
-
-  const openModal = (index) => {
-    setModalIndex(index);
-    setModalOpen(true);
-    swiperInstance?.autoplay?.stop();
+  const handleSelectCategory = (catId) => {
+    setActiveCategory(catId);
+    if (catId !== 'all') setShowAll(false);
   };
 
-  const closeModal = () => {
-    setModalOpen(false);
-    swiperInstance?.autoplay?.start();
+  const handleTabKeyDown = (e, idx) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      handleSelectCategory(GALLERY_FILTERS[(idx + 1) % GALLERY_FILTERS.length].id);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      handleSelectCategory(
+        GALLERY_FILTERS[(idx - 1 + GALLERY_FILTERS.length) % GALLERY_FILTERS.length].id,
+      );
+    }
+  };
+
+  const openModalAt = (photoSrc) => {
+    const idx = filteredPhotos.findIndex((p) => p.src === photoSrc);
+    setModalIndex(idx >= 0 ? idx : 0);
+    setModalOpen(true);
   };
 
   return (
-    <section id="gallery" className="overflow-hidden py-24 sm:py-32">
+    <section
+      id="gallery"
+      className="relative bg-obsidian-900 py-24 text-ivory-50 sm:py-32 lg:py-36"
+    >
       <div className="container-court">
-        <ScrollReveal className="text-center">
-          <span className="mb-4 inline-block rounded-full bg-court-50 px-4 py-1.5 text-xs font-semibold tracking-wider text-court-700 dark:bg-court-900/50 dark:text-court-400">
-            GALERI
-          </span>
-          <h2 className="section-title">Galeri Courtline</h2>
-          <p className="section-subtitle">
-            Jelajahi Courtline dari pintu masuk hingga setiap sudut fasilitasnya.
-            Geser kartu di bawah untuk melihat penjelasan setiap area venue kami.
-          </p>
-        </ScrollReveal>
+        <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-court-400">Galeri Venue</p>
+            <MaskedHeading
+              as="h2"
+              className="section-title mt-3 text-ivory-50"
+              lines={[{ text: 'Foto asli dari setiap sudut' }, { text: 'Courtline Cimahi.' }]}
+            />
+            <ScrollReveal className="mt-4 text-base leading-relaxed text-ivory-100/75 sm:text-lg">
+              Dari hall masuk, kedua lapangan panoramik, tribun penonton, hingga kamar mandi. Foto
+              dimuat bertahap saat Anda menggulir supaya tetap ringan — klik foto mana saja untuk
+              resolusi penuh.
+            </ScrollReveal>
+          </div>
 
-        <div className="gallery-swiper relative mt-14 w-full max-w-full overflow-hidden">
-          <Swiper
-            modules={[Pagination, A11y, EffectCreative, Autoplay]}
-            autoplay={{
-              delay: 5000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: true,
-            }}
-            effect="creative"
-            creativeEffect={{
-              prev: {
-                translate: ['-105%', 0, -200],
-                opacity: 0,
-                scale: 0.94,
-              },
-              next: {
-                translate: ['105%', 0, -200],
-                opacity: 0,
-                scale: 0.94,
-              },
-            }}
-            speed={650}
-            spaceBetween={20}
-            slidesPerView={1}
-            grabCursor
-            loop
-            onSwiper={setSwiperInstance}
-            pagination={{ clickable: true, dynamicBullets: true }}
-            className="gallery-swiper-inner !overflow-hidden pb-12"
-            a11y={{
-              prevSlideMessage: 'Foto sebelumnya',
-              nextSlideMessage: 'Foto berikutnya',
-            }}
-          >
-            {galleryPhotos.map((photo, i) => (
-              <SwiperSlide key={photo.title}>
-                {({ isActive }) => (
-                  <GallerySlideCard
-                    photo={photo}
-                    index={i}
-                    isActive={isActive}
-                    onImageClick={openModal}
-                  />
-                )}
-              </SwiperSlide>
-            ))}
-          </Swiper>
+          <ScrollReveal delay={0.08}>
+            <div
+              role="tablist"
+              aria-label="Filter galeri foto Courtline"
+              className="flex flex-wrap gap-2"
+            >
+              {GALLERY_FILTERS.map((filter, idx) => {
+                const isActive = activeCategory === filter.id;
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    role="tab"
+                    tabIndex={isActive ? 0 : -1}
+                    aria-selected={isActive}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                    onClick={() => handleSelectCategory(filter.id)}
+                    className={`rounded-full px-4 py-2 text-xs font-semibold tracking-wide transition-colors sm:text-sm ${
+                      isActive
+                        ? 'bg-court-500 text-white'
+                        : 'border border-white/15 bg-white/5 text-ivory-100/75 hover:border-white/30 hover:text-white'
+                    }`}
+                  >
+                    {filter.label}
+                  </button>
+                );
+              })}
+            </div>
+          </ScrollReveal>
+        </div>
 
-          <div className="mt-2 flex items-center justify-center gap-4">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
+          {displayedPhotos.map((photo, index) => {
+            const spanClass =
+              activeCategory === 'all'
+                ? index === 0
+                  ? 'sm:col-span-2 lg:col-span-7 lg:row-span-2'
+                  : index === 1 || index === 2
+                    ? 'lg:col-span-5'
+                    : index % 5 === 3 || index % 5 === 4
+                      ? 'lg:col-span-6'
+                      : 'lg:col-span-4'
+                : 'lg:col-span-4';
+
+            const aspectClass =
+              activeCategory === 'all' && index === 0
+                ? 'aspect-[4/3] lg:h-full lg:min-h-[460px]'
+                : 'aspect-[16/11]';
+
+            return (
+              <LazyGalleryCard
+                key={`${activeCategory}-${photo.src}`}
+                photo={photo}
+                index={index}
+                spanClass={spanClass}
+                aspectClass={aspectClass}
+                onOpen={openModalAt}
+              />
+            );
+          })}
+        </div>
+
+        {/* Progressive Load-More Trigger (keeps initial gallery payload ultra-light) */}
+        {remainingCount > 0 && (
+          <div className="mt-10 flex justify-center">
             <button
               type="button"
-              aria-label="Foto sebelumnya"
-              className="gallery-nav-btn"
-              onClick={() => swiperInstance?.slidePrev()}
+              onClick={() => setShowAll(true)}
+              className="btn-outline-light gap-2.5 px-7 py-3.5 text-sm"
             >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              aria-label="Foto berikutnya"
-              className="gallery-nav-btn"
-              onClick={() => swiperInstance?.slideNext()}
-            >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
+              <Images className="h-4 w-4 text-court-400" aria-hidden="true" />
+              <span>Tampilkan {remainingCount} Foto Lainnya</span>
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        )}
       </div>
 
       <GalleryModal
         isOpen={modalOpen}
         initialIndex={modalIndex}
-        items={galleryPhotos}
-        onClose={closeModal}
+        items={filteredPhotos}
+        onClose={() => setModalOpen(false)}
         loop
       />
-
-      {/* ── Courtline in Motion: teks overlay di atas video ── */}
-      <div className="mt-32">
-        <div
-          ref={motionVideoWrapRef}
-          className="relative w-full overflow-hidden bg-slate-950"
-        >
-          <LoadingVideo
-            ref={videoRef}
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/images/fasilitas/sarana/indoor-padel-court-facility.jpg"
-            wrapperClassName="aspect-video w-full sm:aspect-[16/9] lg:aspect-[21/9] lg:min-h-[28rem]"
-            className="h-full w-full object-cover"
-            shimmerDuration={1.5}
-          >
-            <source src="/videos/foto-per-foto.mp4" type="video/mp4" />
-          </LoadingVideo>
-
-          <div
-            className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-black/70 via-black/35 to-black/50"
-            aria-hidden="true"
-          />
-
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-6 py-16 text-center sm:px-10 sm:py-20">
-            <ScrollReveal className="max-w-3xl">
-              <motion.span
-                className="mb-6 inline-block rounded-full border border-white/25 bg-white/10 px-5 py-1.5 text-xs font-semibold tracking-widest text-white backdrop-blur-sm"
-                initial={{ opacity: 0, y: -16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-              >
-                COURTLINE IN MOTION
-              </motion.span>
-
-              <motion.h2
-                className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-              >
-                Rasakan Atmosfer Courtline
-              </motion.h2>
-
-              <motion.p
-                className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-gray-200 sm:text-lg"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-              >
-                Setiap momen di Courtline dirancang untuk menjadi pengalaman yang berkesan:
-                venue premium, komunitas hangat, dan lapangan IPF-Certified, semuanya dalam satu tempat.
-              </motion.p>
-
-              <motion.div
-                className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              >
-                <BookingLink className="inline-flex items-center gap-2 rounded-full bg-[#1e3a8a] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-slate-900/25 transition-all hover:scale-105 hover:bg-[#2563eb] hover:shadow-xl">
-                  Pesan &amp; Rasakan Sendiri
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </BookingLink>
-              </motion.div>
-            </ScrollReveal>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }

@@ -63,6 +63,26 @@ function runMigrations() {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE IF NOT EXISTS updates (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT UNIQUE NOT NULL,
+      category TEXT NOT NULL CHECK (category IN ('news', 'promotion', 'event', 'community', 'announcement', 'operational')),
+      title TEXT NOT NULL,
+      summary TEXT NOT NULL,
+      content TEXT NOT NULL,
+      cover_image TEXT DEFAULT '',
+      valid_until TEXT DEFAULT NULL,
+      terms TEXT DEFAULT '',
+      cta_label TEXT DEFAULT '',
+      cta_url TEXT DEFAULT '',
+      source_label TEXT NOT NULL DEFAULT 'Resmi Courtline',
+      is_verified INTEGER NOT NULL DEFAULT 1,
+      status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'archived')),
+      is_featured INTEGER NOT NULL DEFAULT 0,
+      published_at DATETIME DEFAULT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
   `);
 
   if (!hasColumn('comments', 'status')) {
@@ -72,7 +92,13 @@ function runMigrations() {
 
   db.exec(`
     CREATE UNIQUE INDEX IF NOT EXISTS idx_reviews_name_date
-    ON reviews(name, review_date)
+    ON reviews(name, review_date);
+
+    CREATE INDEX IF NOT EXISTS idx_updates_status_published
+    ON updates(status, published_at DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_updates_category
+    ON updates(category);
   `);
 
   const existingStats = db.prepare('SELECT id FROM venue_stats WHERE id = 1').get();
@@ -91,7 +117,6 @@ function runMigrations() {
       AYO_VENUE_STATS.communication_rating,
     );
   }
-
 }
 
 function statsDiffer(current, next) {
@@ -140,6 +165,8 @@ function syncAyoSnapshot() {
 
   syncReviews(AYO_REVIEWS);
 }
+
+runMigrations();
 
 const insertHistory = db.prepare(`
   INSERT INTO venue_stats_history (
@@ -202,7 +229,6 @@ export const updateVenueStatsTx = db.transaction((data, changedBy, changeReason)
   return updated;
 });
 
-runMigrations();
 syncAyoSnapshot();
 
 export default db;

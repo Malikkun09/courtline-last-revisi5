@@ -1,32 +1,61 @@
-import { motion } from 'motion/react';
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-export default function StaggerChildren({ children, className = '', staggerDelay = 0.1 }) {
+gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * Single ScrollTrigger group animating child `[data-stagger-item]` elements
+ * with GSAP stagger (more efficient than creating individual triggers per card).
+ */
+export default function StaggerChildren({ children, className = '', staggerDelay = 0.07 }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return undefined;
+    }
+
+    const ctx = gsap.context(() => {
+      const items = el.querySelectorAll('[data-stagger-item]');
+      if (!items.length) return;
+
+      gsap.fromTo(
+        items,
+        { opacity: 0, y: 24, willChange: 'transform, opacity' },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.72,
+          stagger: staggerDelay,
+          ease: 'power3.out',
+          clearProps: 'transform,willChange',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 85%',
+            once: true,
+          },
+        },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [staggerDelay]);
+
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: '-80px' }}
-      variants={{
-        hidden: {},
-        visible: { transition: { staggerChildren: staggerDelay } },
-      }}
-      className={className}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function StaggerItem({ children, className = '' }) {
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 30 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
-      }}
-      className={className}
-    >
+    <div data-stagger-item className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }

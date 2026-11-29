@@ -1,9 +1,15 @@
 import { BOOKING_URL } from '../../config/site';
 import { trackEvent } from '../../lib/analytics';
 
-export default function BookingLink({ children, className, onClick, ...props }) {
+export default function BookingLink({
+  children,
+  className,
+  source = 'general',
+  onClick,
+  ...props
+}) {
   const handleClick = (e) => {
-    trackEvent('booking_button_clicked');
+    trackEvent('booking_button_clicked', { source });
     onClick?.(e);
   };
 

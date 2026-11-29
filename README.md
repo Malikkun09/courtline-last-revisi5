@@ -1,280 +1,93 @@
-# Courtline
+# Courtline Padel Bandung — Website Resmi
 
-Website resmi **Courtline** — pengalaman padel indoor premium di Cimahi. Menampilkan informasi lapangan, fasilitas, harga, galeri foto, aturan bermain, ulasan pengunjung, dan kontak.
+Website resmi **Courtline Padel Bandung**, destinasi padel indoor panoramik berstandar IPF di Cimahi Selatan, Bandung Raya.
 
-## Fitur
+## Fitur Utama
 
-- **Landing page satu halaman** dengan navigasi anchor (Hero, Tentang, Fasilitas, Lapangan, Harga, Galeri, Aturan, Ulasan, Kontak)
-- **Loading screen** dengan preload aset (gambar & video) sebelum konten ditampilkan
-- **Animasi** menggunakan Motion (Framer Motion) — scroll reveal, stagger, count-up
-- **Galeri foto** interaktif dengan modal dan carousel (Swiper)
-- **Video hero** autoplay yang aman di perangkat mobile
-- **Rating & ulasan stabil** — data rating/review_count dari SQLite, refresh otomatis setiap 1 jam
-- **Backend API** Express + SQLite untuk komentar dan feedback
-- **Responsif** — dioptimalkan untuk desktop dan mobile
+- **Identitas Brand Arsitektural**: Palet obsidian charcoal, warm ivory, dan hijau khas *courtline.* yang diturunkan dari arsitektur fisik venue, dengan logo SVG adaptif kontras tinggi serta tipografi *Plus Jakarta Sans*, *Instrument Serif*, dan *JetBrains Mono*.
+- **Cinematic Hero & Telemetry Bar**: Video latar venue asli yang aman di mobile, tombol booking resmi AYO Indonesia, serta statistik terverifikasi (jumlah lapangan panoramik, rating AYO & jumlah penilaian dari SQLite, serta jam operasional).
+- **Showcase Interaktif 2 Lapangan**: Pemilih tab interaktif **Vibora Court** dan **Bandeja Court** dengan perpindahan sudut foto serta lightbox layar penuh.
+- **Fasilitas & Amenitas Terverifikasi**: Tata letak editorial menggunakan foto asli venue (tribun bertingkat, lounge kayu, hot shower, ruang ganti ber-AC, vanity marmer, café, sports shop, musholla, area outdoor, parkir mobil/motor, Wi-Fi).
+- **The Courtline Experience & Booking Transparan**: Alur 3 langkah reservasi resmi melalui **AYO Indonesia** tanpa harga statis yang kedaluwarsa, kebijakan pembatalan transparan, dan kontak WhatsApp terenkode.
+- **Sistem Info, Promo & Komunitas Dinamis (SQLite + Express CMS)**:
+  - API publik `GET /api/updates` dengan cache header dan filter kategori (`promotion`, `event`, `community`, `news`, `announcement`, `operational`).
+  - Tampilan *empty state* yang jujur bila belum ada promo/event terkonfirmasi — tanpa promo atau jadwal fiktif.
+  - **Panel Admin (`/admin`)** yang dilindungi `ADMIN_API_KEY` server-side untuk membuat/mengedit/menghapus promo & pengumuman, memoderasi komentar pengunjung, serta membaca pesan/saran masuk tanpa mengubah kode frontend.
+- **Galeri Filterable & Lightbox**: 15 foto asli venue dengan filter kategori dan navigasi keyboard/geser.
+- **SEO Lokal & Aksesibilitas**: Structured data `SportsActivityLocation`, Open Graph, `robots.txt`, `sitemap.xml`, skip-link navigasi keyboard, dan dukungan `prefers-reduced-motion`.
 
 ## Tech Stack
 
 | Layer | Teknologi |
-|-------|-----------|
-| Frontend | React 18, Vite 6, React Router |
-| Styling | Tailwind CSS |
-| Animasi | Motion |
-| Carousel | Swiper |
-| Backend | Express, better-sqlite3 |
-| Database | SQLite (`server/courtline.db`) |
+|---|---|
+| Frontend | React 18, Vite 6, React Router 6 |
+| Styling & Ikon | Tailwind CSS 3, Lucide React |
+| Animasi | Motion (`motion/react`) |
+| Backend | Express 4, express-rate-limit, CORS |
+| Database | SQLite (`better-sqlite3`, file `server/courtline.db`) |
 
 ## Prasyarat
 
-- [Node.js](https://nodejs.org/) v18 atau lebih baru
+- Node.js v18 atau lebih baru (diuji pada Node.js v24)
 - npm
 
-## Instalasi
-
-### Dari arsip ZIP
-
-1. Ekstrak arsip `Courtline-website.zip` ke folder tujuan.
-2. Masuk ke folder proyek:
+## Instalasi & Menjalankan Secara Lokal
 
 ```bash
-cd Courtline-website
-```
-
-3. Pasang dependensi:
-
-```bash
-npm install
-```
-
-4. Salin file environment contoh (opsional, untuk admin API & konfigurasi server):
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` sesuai kebutuhan (misalnya `ADMIN_API_KEY`).
-
-### Dari Git (opsional)
-
-```bash
-git clone <url-repo> Courtline-website
-cd Courtline-website
 npm install
 cp .env.example .env
 ```
 
-## Production (Server)
+Atur `ADMIN_API_KEY` di `.env` (atau lewat environment variable) agar endpoint admin dan halaman `/admin` aktif.
 
-Website production di-host di:
+### Mode Pengembangan
 
-- **Website:** https://courtline.malikfajar.me
-- **API rating:** https://courtline.malikfajar.me/api/venue_stats
-
-Nginx mem-proxy semua request `/api/*` ke backend Express (`127.0.0.1:3001`). Frontend memakai path relatif `/api`, jadi di browser otomatis mengarah ke domain production — **tidak perlu akses localhost**.
-
-### Deploy perubahan ke production
+Jalankan API backend dan Vite dev server bersamaan:
 
 ```bash
-cd /data/courtline-last-revisi4
-npm run build
-sudo systemctl restart courtline-api
+ADMIN_API_KEY="ganti-dengan-kunci-rahasia-anda" npm run dev:all
 ```
 
-Cek API publik:
+Atau jalankan secara terpisah:
 
 ```bash
-curl https://courtline.malikfajar.me/api/venue_stats
-```
+# Terminal 1 — Backend API (port 3001)
+ADMIN_API_KEY="ganti-dengan-kunci-rahasia-anda" npm run server
 
-### Restart API di server (systemd)
-
-```bash
-sudo systemctl restart courtline-api
-sudo systemctl status courtline-api
-```
-
-Service: `courtline-api.service` · Working dir: `/data/courtline-last-revisi4`
-
-## Menjalankan Development (lokal)
-
-### Opsi A — Satu terminal (disarankan)
-
-Jalankan frontend dan backend sekaligus:
-
-```bash
-npm run dev:all
-```
-
-Perintah ini menjalankan API di background (`localhost:3001`) lalu Vite di foreground (`localhost:5173`). Request ke `/api` otomatis di-proxy ke backend.
-
-Untuk menghentikan:
-- Tekan `Ctrl+C` untuk menghentikan Vite
-- Lalu hentikan API dengan perintah di bagian **Restart API** di bawah
-
-### Opsi B — Dua terminal terpisah
-
-**Terminal 1 — Frontend (Vite):**
-
-```bash
+# Terminal 2 — Frontend Vite (port 5173, otomatis proxy /api -> :3001)
 npm run dev
 ```
 
-Frontend berjalan di `http://localhost:5173`. Request ke `/api` otomatis di-proxy ke backend.
-
-**Terminal 2 — Backend (Express):**
-
-```bash
-npm run server
-```
-
-API berjalan di `http://localhost:3001`. Database SQLite dibuat otomatis saat pertama kali dijalankan.
-
-### Restart API
-
-Jika endpoint API tidak merespons atau setelah mengubah kode backend, restart server API:
-
-```bash
-# Dari folder project Courtline-website
-npm run restart:server
-```
-
-Atau manual:
-
-```bash
-fuser -k 3001/tcp 2>/dev/null
-sleep 1
-nohup node server/index.js > /tmp/courtline-api.log 2>&1 &
-```
-
-Cek API sudah jalan:
-
-```bash
-curl http://localhost:3001/api/venue_stats
-```
-
-Jika port 3001 dipakai proses `root` dan `fuser` gagal, gunakan:
-
-```bash
-sudo fuser -k 3001/tcp
-npm run server
-```
-
-**Catatan:** Di server production, gunakan URL `https://courtline.malikfajar.me/api/venue_stats` — bukan localhost.
-
-### Menjalankan di background (tanpa menempel terminal)
-
-Jika terminal hanya bisa dipakai sekali dan tidak boleh dibiarkan terbuka:
-
-```bash
-# API
-nohup node server/index.js > /tmp/courtline-api.log 2>&1 &
-
-# Frontend
-nohup npm run dev > /tmp/courtline-vite.log 2>&1 &
-```
-
-Buka website: `http://localhost:5173`
-
-Cek log jika ada masalah:
-
-```bash
-tail -f /tmp/courtline-api.log
-tail -f /tmp/courtline-vite.log
-```
-
-## Build Production
+### Build Produksi
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Output build ada di folder `dist/`.
+Output statis berada di folder `dist/`. Pada server produksi (misalnya Nginx), arahkan rute `/api/*` ke backend Express (`http://127.0.0.1:3001`) dan fallback SPA (`try_files $uri /index.html`) ke `dist/index.html`.
 
-## Struktur Proyek
+## Ringkasan API Backend
 
-```
-Courtline-website/
-├── public/              # Aset statis (favicon, gambar, video)
-├── server/
-│   └── index.js         # API Express + SQLite
-├── src/
-│   ├── components/
-│   │   ├── animations/  # LoadingScreen, CountUp, ScrollReveal, dll.
-│   │   ├── gallery/     # GalleryModal
-│   │   ├── layout/      # Navbar, Footer
-│   │   ├── sections/    # Hero, About, Courts, Pricing, dll.
-│   │   └── ui/          # LoadingImage
-│   ├── context/         # AppReadyContext
-│   ├── data/            # Data galeri foto
-│   ├── config/          # api.js — base URL & endpoint production
-│   ├── hooks/           # useSafeAutoplayVideo, useVenueStats
-│   ├── pages/           # HomePage
-│   └── utils/           # preloadAssets, scrollHome
-├── index.html
-├── vite.config.js
-└── package.json
-```
+### Endpoint Publik
+- `GET /api/health` — Pemeriksaan status server
+- `GET /api/venue_stats` — Rating & jumlah ulasan AYO terverifikasi
+- `GET /api/reviews` — Ulasan AYO yang dipublikasikan
+- `GET /api/comments` — Komentar pengunjung yang telah disetujui
+- `GET /api/updates` — Promo, event, & pengumuman aktif (`?category=...`)
+- `GET /api/updates/:idOrSlug` — Detail satu pembaruan
+- `POST /api/comments` — Kirim komentar (rate limited, status awal `pending`)
+- `POST /api/feedback` / `POST /api/contact` — Kirim pesan & saran (rate limited)
 
-## API Endpoints
+### Endpoint Admin (`Authorization: Bearer <ADMIN_API_KEY>`)
+- `GET /api/admin/verify` — Verifikasi token admin
+- `PUT /api/venue_stats` — Perbarui statistik rating/ulasan venue
+- `GET / POST /api/admin/updates` & `PUT / DELETE /api/admin/updates/:id` — Kelola promo, event, & berita
+- `GET /api/admin/comments`, `PATCH / DELETE /api/admin/comments/:id` — Moderasi komentar
+- `GET /api/admin/feedback` — Daftar pesan & saran masuk
 
-| Method | Endpoint | Deskripsi |
-|--------|----------|-----------|
-| `GET` | `/api/venue_stats` | Ambil rating agregat & jumlah ulasan |
-| `PUT` | `/api/venue_stats` | Update rating (memerlukan `Authorization: Bearer <ADMIN_API_KEY>`) |
-| `GET` | `/api/venue-stats` | Alias lama |
-| `GET` | `/api/reviews` | Ulasan published (`is_published = 1`) |
-| `GET` | `/api/comments` | Komentar approved saja |
-| `POST` | `/api/comments` | Kirim komentar (status `pending`, rate limit 3/15 menit) |
-| `POST` | `/api/feedback` | Kirim feedback (rate limit 3/15 menit) |
-| `POST` | `/api/contact` | Alias untuk feedback |
-
-### Keamanan admin
-
-Setel `ADMIN_API_KEY` di environment server (lihat `.env.example`).
-
-```bash
-curl -X PUT http://localhost:3001/api/venue_stats \
-  -H "Authorization: Bearer $ADMIN_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "rating": 5.0,
-    "review_count": 199,
-    "review_total": 30,
-    "cleanliness_rating": 4.98,
-    "court_condition_rating": 4.96,
-    "communication_rating": 4.96
-  }'
-```
-
-### Backup database
-
-Backup manual:
+## Backup Database
 
 ```bash
 npm run backup:db
 ```
-
-File disimpan di `backups/courtline-YYYY-MM-DD.db`.
-
-Untuk production, jadwalkan via cron:
-
-```bash
-0 3 * * * cd /path/to/Courtline-website && npm run backup:db
-```
-
-## Booking
-
-Reservasi lapangan dilakukan melalui [ayo.co.id/v/courtline](https://ayo.co.id/v/courtline).
-
-## Lokasi
-
-**Courtline**  
-Blue Sky Industrial Estate (BSI), Jalan Nanjung No. 2  
-Kecamatan Cimahi Selatan, Kota Cimahi, Jawa Barat 40533
-
-Jam operasional: Setiap hari, 06:00 – 00:00 WIB
-
-## Lisensi
-
-Proyek privat. Hak cipta milik Courtline.
