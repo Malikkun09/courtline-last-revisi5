@@ -185,7 +185,18 @@ export default function UpdatesCommunitySection() {
     setError(false);
     try {
       const res = await fetch(API_ENDPOINTS.updates);
+      if (res.status === 404) {
+        setItems([]);
+        setLastUpdated(null);
+        return;
+      }
       if (!res.ok) throw new Error('HTTP error');
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        setItems([]);
+        setLastUpdated(null);
+        return;
+      }
       const data = await res.json();
       setItems(Array.isArray(data?.items) ? data.items : []);
       setLastUpdated(data?.last_updated || null);
